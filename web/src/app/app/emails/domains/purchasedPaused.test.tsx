@@ -1,12 +1,15 @@
 import { render, screen } from "@testing-library/react";
 import { useState, type ComponentProps, type ReactNode } from "react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { UserContext } from "@/hooks/context/user";
 import { storeDisconnected, storeListable, type StoreState } from "@/lib/api/hooks/app/store/useStore";
 import type * as StoreHooks from "@/lib/api/hooks/app/store/useStore";
 import type { StoreStatus } from "@/lib/api/models/app/store/Store";
 import { useAppStore } from "@/stores/useAppStore";
 import DomainsPage from "./page";
+
+vi.hoisted(() => vi.stubEnv("VITE_WARMBLY_FULL_DASHBOARD", "true"));
+afterAll(() => vi.unstubAllEnvs());
 
 const fixture = vi.hoisted(() => ({ store: { kind: "hidden" } as StoreState }));
 

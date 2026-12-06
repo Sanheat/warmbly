@@ -19,11 +19,14 @@
 // passage untouched.
 
 import React from "react";
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterAll } from "vitest";
 import { render, screen, act, fireEvent, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { Editor } from "@tiptap/react";
 import { encodeConfig } from "@/lib/aiVariables";
+
+vi.hoisted(() => vi.stubEnv("VITE_WARMBLY_FULL_DASHBOARD", "true"));
+afterAll(() => vi.unstubAllEnvs());
 
 // The host owns the editor, so the test reaches it by wrapping useEditor.
 let captured: Editor | null = null;

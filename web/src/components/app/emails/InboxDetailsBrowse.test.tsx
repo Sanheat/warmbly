@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ComponentProps } from "react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { UserContext } from "@/hooks/context/user";
 import { ConfirmContext } from "@/hooks/context/confirm";
 import { useAppStore } from "@/stores/useAppStore";
@@ -11,6 +11,9 @@ import type AccountStatus from "@/lib/api/models/app/analytics/AccountStatus";
 import type { MailboxTab } from "@/lib/browse-accounts-analytics";
 import { BROWSE_STORAGE_PREFIX } from "@/lib/browseState";
 import InboxDetails from "./InboxDetails";
+
+vi.hoisted(() => vi.stubEnv("VITE_WARMBLY_FULL_DASHBOARD", "false"));
+afterAll(() => vi.unstubAllEnvs());
 
 const cloudState = vi.hoisted(() => ({ loading: false, unavailable: false, managed: false, connected: false, report: undefined as PoolLinkMailboxState | undefined, authLoading: false, confirm: vi.fn() }));
 
@@ -99,7 +102,7 @@ describe("mailbox drawer browse persistence", () => {
             render(<Page initialTab="warmup" />);
             expect(screen.getByText("Stopped: mailbox off")).toBeInTheDocument();
             expect(screen.queryByText("Warming up")).not.toBeInTheDocument();
-            expect(screen.getByText("Diagnostic participation")).toBeInTheDocument();
+            expect(screen.queryByText("Diagnostic participation")).not.toBeInTheDocument();
             expect(screen.getByRole("button", { name: "Pause" })).toBeInTheDocument();
         } finally {
             Object.assign(mailbox, { status: "active", warmup: undefined, test_mode: undefined, test_send_enabled: undefined });

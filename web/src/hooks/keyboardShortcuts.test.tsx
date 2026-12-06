@@ -11,6 +11,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, act, fireEvent, cleanup } from "@testing-library/react";
 import { useLocation } from "@tanstack/react-router";
 import { createPassthroughRouter, renderRouter } from "@/test/routerHarness";
+import type * as PilotDashboardModule from "@/lib/pilotDashboard";
 import {
     dispatchPanelShortcut,
     globalShortcuts,
@@ -22,6 +23,12 @@ import {
 import { useShortcutActions, type ShortcutActions } from "./useShortcutActions";
 import { useAppStore } from "@/stores";
 import { useComposeStore } from "@/hooks/useComposeStore";
+
+const dashboard = vi.hoisted(() => ({ full: false }));
+vi.mock("@/lib/pilotDashboard", async (importOriginal) => ({
+    ...await importOriginal<typeof PilotDashboardModule>(),
+    get pilotDashboard() { return !dashboard.full; },
+}));
 
 function Location() {
     return <span data-testid="path">{useLocation().pathname}</span>;
@@ -286,6 +293,9 @@ describe("typing", () => {
 });
 
 describe("the assistant panel's own keys", () => {
+    beforeEach(() => { dashboard.full = true; });
+    afterEach(() => { dashboard.full = false; });
+
     function ctx(): PanelCtx & Record<string, ReturnType<typeof vi.fn>> {
         return {
             close: vi.fn(),
@@ -351,6 +361,7 @@ describe("the ? modal", () => {
         expect(screen.getByText("Go to API Keys")).toBeTruthy();
         expect(screen.queryByText("Move down in list")).toBeNull();
         expect(screen.queryByText("Focus search")).toBeNull();
+        expect(screen.queryByText("Open / close Remie")).toBeNull();
 
         rerender(
             <>

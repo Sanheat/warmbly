@@ -18,6 +18,7 @@ import React from "react";
 import { describe, it, expect, vi, beforeAll, beforeEach, afterEach } from "vitest";
 import { screen, act, fireEvent } from "@testing-library/react";
 import { useAppStore } from "@/stores";
+import type * as PilotDashboardModule from "@/lib/pilotDashboard";
 import { replyDraftKey } from "@/lib/unibox/replyDraft";
 import { useOutboxStore } from "@/hooks/useOutboxStore";
 import {
@@ -36,7 +37,11 @@ import {
     SUITE,
 } from "./uniboxHarness";
 
-const threadFixture = vi.hoisted(() => ({ includeNewer: false }));
+const threadFixture = vi.hoisted(() => ({ includeNewer: false, pilotDashboard: true }));
+vi.mock("@/lib/pilotDashboard", async (importOriginal) => ({
+    ...await importOriginal<typeof PilotDashboardModule>(),
+    get pilotDashboard() { return threadFixture.pilotDashboard; },
+}));
 
 beforeAll(() => {
     installLayoutShims();
@@ -114,6 +119,7 @@ async function openThread(subject: string) {
 describe("unibox desktop layout (#473)", SUITE, () => {
     beforeEach(() => {
         threadFixture.includeNewer = false;
+        threadFixture.pilotDashboard = true;
         resetScrollTops();
         useAppStore.setState({
             navCollapsed: false,
@@ -139,7 +145,7 @@ describe("unibox desktop layout (#473)", SUITE, () => {
         const more = screen.getByRole("button", { name: "More thread actions" });
         expect(more.className).toContain("@min-[28rem]/thread:hidden");
         expect(screen.getByRole("button", { name: "Reply" })).toBeInTheDocument();
-        expect(screen.getByRole("button", { name: "Forward" })).toBeInTheDocument();
+        expect(screen.queryByRole("button", { name: "Forward" })).not.toBeInTheDocument();
     });
 
     it("reopens a personal draft on an older message when newer mail exists", async () => {
@@ -159,6 +165,7 @@ describe("unibox desktop layout (#473)", SUITE, () => {
     });
 
     it("does not forward a different message when the forwarded one is gone", async () => {
+        threadFixture.pilotDashboard = false;
         await mount("/app/unibox/all");
         await settle();
         act(() => useOutboxStore.getState().setReplyRestore({

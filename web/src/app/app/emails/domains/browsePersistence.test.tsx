@@ -1,12 +1,15 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { useCallback, useState, type ComponentProps, type ReactNode } from "react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { UserContext } from "@/hooks/context/user";
 import { useAppStore } from "@/stores/useAppStore";
 import { BROWSE_STORAGE_PREFIX } from "@/lib/browseState";
 import type { SendingDomain } from "@/lib/api/models/app/emails/SendingDomain";
 import type { DomainTab } from "@/components/app/emails/domains/SendingDomainDrawer";
 import DomainsPage from "./page";
+
+vi.hoisted(() => vi.stubEnv("VITE_WARMBLY_FULL_DASHBOARD", "false"));
+afterAll(() => vi.unstubAllEnvs());
 
 const navigation = vi.hoisted(() => ({ initial: "", consumed: "" }));
 vi.mock("@/hooks/useSearchParams", () => ({
@@ -47,7 +50,7 @@ vi.mock("@/components/app/emails/domains/SendingDomainDrawer", () => ({
     default: ({ open, tab, setTab, onClose }: { open: string; tab: DomainTab; setTab: (tab: DomainTab) => void; onClose: () => void }) => open ? (
         <section aria-label="Domain drawer">
             <output aria-label="Domain tab">{tab}</output>
-            <button onClick={() => setTab("tracking")}>Choose tracking</button>
+            <button onClick={() => setTab("redirect")}>Choose redirect</button>
             <button onClick={() => setTab("overview")}>Choose overview</button>
             <button onClick={onClose}>Close domain</button>
         </section>
@@ -70,7 +73,7 @@ describe("domain drawer browse persistence", () => {
     it("remembers per-domain tabs without reopening drawers on page refresh", () => {
         const page = render(<Page />);
         fireEvent.click(screen.getByText("a.test"));
-        fireEvent.click(screen.getByRole("button", { name: "Choose tracking" }));
+        fireEvent.click(screen.getByRole("button", { name: "Choose redirect" }));
         fireEvent.click(screen.getByRole("button", { name: "Close domain" }));
         fireEvent.click(screen.getByText("b.test"));
         expect(screen.getByLabelText("Domain tab")).toHaveTextContent("overview");
@@ -79,7 +82,7 @@ describe("domain drawer browse persistence", () => {
         render(<Page />);
         expect(screen.queryByRole("region", { name: "Domain drawer" })).not.toBeInTheDocument();
         fireEvent.click(screen.getByText("a.test"));
-        expect(screen.getByLabelText("Domain tab")).toHaveTextContent("tracking");
+        expect(screen.getByLabelText("Domain tab")).toHaveTextContent("redirect");
     });
 
     it("prioritizes and consumes a URL tab intent, then remembers the user's reset", () => {
@@ -97,12 +100,16 @@ describe("domain drawer browse persistence", () => {
         expect(screen.getByLabelText("Domain tab")).toHaveTextContent("overview");
     });
 
-    it("does not replay a consumed URL tab intent on workspace switching", () => {
-        sessionStorage.setItem(`${BROWSE_STORAGE_PREFIX}account-user:other:emails.domain.a.test.tab`, JSON.stringify({ value: "tracking" }));
-        navigation.initial = "domain=a.test&tab=redirect";
+    it("restores each workspace's allowed tab after consuming a URL intent", () => {
+        sessionStorage.setItem(`${BROWSE_STORAGE_PREFIX}account-user:other:emails.domain.a.test.tab`, JSON.stringify({ value: "redirect" }));
+        sessionStorage.setItem(`${BROWSE_STORAGE_PREFIX}account-user:legacy:emails.domain.a.test.tab`, JSON.stringify({ value: "tracking" }));
+        navigation.initial = "domain=a.test&tab=overview&keep=1";
         render(<Page />);
-        expect(screen.getByLabelText("Domain tab")).toHaveTextContent("redirect");
+        expect(screen.getByLabelText("Domain tab")).toHaveTextContent("overview");
+        expect(navigation.consumed).toBe("keep=1");
         act(() => useAppStore.setState({ currentOrganization: { id: "other", name: "Other", role: "owner" } }));
-        expect(screen.getByLabelText("Domain tab")).toHaveTextContent("tracking");
+        expect(screen.getByLabelText("Domain tab")).toHaveTextContent("redirect");
+        act(() => useAppStore.setState({ currentOrganization: { id: "legacy", name: "Legacy", role: "owner" } }));
+        expect(screen.getByLabelText("Domain tab")).toHaveTextContent("overview");
     });
 });

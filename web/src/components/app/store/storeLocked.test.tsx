@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { createPassthroughRouter, renderRouter } from "@/test/routerHarness";
 import { QueryClient } from "@tanstack/react-query";
@@ -9,6 +9,9 @@ import { useAppStore } from "@/stores";
 import { addMailboxesCopy } from "./addMailboxesCopy";
 import { AddAccountMenu, BuyMailboxesButton } from "./BuyEntry";
 import StoreLocked, { STORE_SETUP_DOCS } from "./StoreLocked";
+
+vi.hoisted(() => vi.stubEnv("VITE_WARMBLY_FULL_DASHBOARD", "true"));
+afterAll(() => vi.unstubAllEnvs());
 
 const base: StoreStatus = {
     enabled: false,
