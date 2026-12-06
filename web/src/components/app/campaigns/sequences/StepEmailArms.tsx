@@ -7,6 +7,7 @@
 // time you move its share off the default. With no variants yet, the composer
 // shows an inline "A/B test" entry in its header.
 
+import { pilotDashboard } from "@/lib/pilotDashboard";
 import React from "react";
 import { Loader2Icon, Trash2Icon, TrophyIcon, PauseIcon, PlayIcon, SplitIcon } from "lucide-react";
 import toast from "react-hot-toast/headless";
@@ -228,11 +229,9 @@ export default function StepEmailArms({
                     promoted={promoted}
                 />
             )}
-            <StepWarmupPlacement
-                campaignId={campaignId}
-                stepId={sequence.id}
-                armName={(key) => arms.find((a) => a.key === key)?.name}
-            />
+            {!pilotDashboard && (
+                <StepWarmupPlacement campaignId={campaignId} stepId={sequence.id} armName={(key) => arms.find((a) => a.key === key)?.name} />
+            )}
             {selected === "original" || !selectedVariant ? (
                 <SequenceView
                     embedded

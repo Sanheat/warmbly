@@ -10,6 +10,7 @@
 //   - How they read: the clients and devices a person's opens came from
 //   - Profile rows for the fields not already in the panel header
 
+import { pilotDashboard } from "@/lib/pilotDashboard";
 import {
     AlertOctagonIcon,
     BanIcon,
@@ -100,7 +101,7 @@ export default function OverviewTab({
             )}
 
             {isExternal && <CrmContactCard contactId={contact.id} density="drawer" showProperties={false} />}
-            <SalesforceContactCard contactId={contact.id} />
+            {!pilotDashboard && <SalesforceContactCard contactId={contact.id} />}
 
             <Section title="Deliverability">
                 <VerificationCard contactId={contact.id} detail={detail?.verification} loading={detailLoading} />

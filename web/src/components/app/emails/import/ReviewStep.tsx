@@ -1,6 +1,7 @@
 // Review step: what the import will do before it does it. Counts, the host and
 // settings detected for every domain, grouped problems with their fix, the
 // first rows, and the defaults every new mailbox gets.
+import { pilotDashboard } from "@/lib/pilotDashboard";
 import React from "react";
 import { ChevronLeftIcon, ChevronRightIcon, ExternalLinkIcon, InfoIcon, Loader2Icon, WandSparklesIcon } from "lucide-react";
 import type {
@@ -125,7 +126,7 @@ export default function ReviewStep({
                 </Banner>
             ) : null}
 
-            {preview.domains.length > 0 && <Domains domains={preview.domains} picks={domainPicks} setPicks={setDomainPicks} />}
+            {!pilotDashboard && preview.domains.length > 0 && <Domains domains={preview.domains} picks={domainPicks} setPicks={setDomainPicks} />}
 
             {preview.issues.length > 0 && (
                 <div className="space-y-1.5">

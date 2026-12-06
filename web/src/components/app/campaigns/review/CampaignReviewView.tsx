@@ -1,3 +1,4 @@
+import { pilotDashboard } from "@/lib/pilotDashboard";
 import React from "react";
 import { Link } from "@tanstack/react-router";
 import { AnimatePresence, motion } from "framer-motion";
@@ -43,7 +44,7 @@ export default function CampaignReviewView({ campaignId, stepId, initialLead }: 
     const confirm = useConfirm();
     const canSend = usePermission("SEND_CAMPAIGNS");
     const canEdit = usePermission("MANAGE_CAMPAIGNS");
-    const canAI = usePermission("USE_AI");
+    const canAI = usePermission("USE_AI") && !pilotDashboard;
     const summary = useCampaignReview(campaignId);
     const reviewMode = summary.data?.review_leads ?? false;
 

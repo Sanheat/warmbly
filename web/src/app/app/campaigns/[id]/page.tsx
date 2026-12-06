@@ -1,6 +1,8 @@
+import { pilotDashboard } from "@/lib/pilotDashboard";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import useBrowseState from "@/hooks/useBrowseState";
-import { useAccessRestricted } from "@/hooks/usePermission";
+import { useAccessRestricted, usePermission } from "@/hooks/usePermission";
+import { NoAccess } from "@/components/layout/NoAccess";
 import { campaignPeriodSchema, hiddenMetricsSchema } from "@/lib/browse-contacts-campaigns";
 import {
     MailCheckIcon,
@@ -58,6 +60,12 @@ function num(v: number | undefined): string {
 }
 
 export default function CampaignOverview() {
+    const canView = usePermission("VIEW_ANALYTICS");
+    if (!canView) return <NoAccess feature="campaign analytics" permissionLabel="View analytics" />;
+    return <CampaignOverviewContent />;
+}
+
+function CampaignOverviewContent() {
     const campaign = useCampaign();
     const id = campaign?.id ?? "";
     // The send plan names mailboxes and the forms panel reads contacts, neither in a restricted scope.
@@ -433,7 +441,7 @@ export default function CampaignOverview() {
 
                     <EngagementAudience breakdown={analytics.data?.engagement ?? null} loading={loading} scoped={!allTime} />
 
-                    {!restricted && <CampaignFormsPanel campaignId={id} />}
+                    {!pilotDashboard && !restricted && <CampaignFormsPanel campaignId={id} />}
 
                     {/* quick breakdown strip below sequence table, mobile-friendly summary */}
                     <div className="rounded-md border border-slate-200 overflow-hidden bg-white lg:hidden">

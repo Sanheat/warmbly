@@ -13,6 +13,7 @@
 //     the whole email, selection editing, the sheen + typewriter draft bar.
 //   - Suppressed recipients are flagged before send, not bounced after.
 
+import { pilotDashboard } from "@/lib/pilotDashboard";
 import React from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Link, useLocation } from "@tanstack/react-router";
@@ -608,7 +609,7 @@ function ComposeWindowInner({
                             autoFocus={!prefillTo}
                         />
                         <div className="ml-auto flex items-center gap-0.5 shrink-0 self-start pt-px">
-                            <SeedRecipientsButton value={to} onChange={setTo} />
+                            {!pilotDashboard && <SeedRecipientsButton value={to} onChange={setTo} />}
                             {!showCc && (
                                 <button
                                     type="button"
@@ -674,7 +675,7 @@ function ComposeWindowInner({
                             placeholder="Subject"
                             className="flex-1 min-w-0 h-9 bg-transparent text-[13px] font-medium text-slate-900 placeholder:text-slate-400 placeholder:font-normal outline-none"
                         />
-                        {body.trim() && !subject.trim() && (
+                        {!pilotDashboard && body.trim() && !subject.trim() && (
                             <button
                                 type="button"
                                 onClick={suggestSubject}
@@ -739,7 +740,7 @@ function ComposeWindowInner({
                         ]}
                     />
                 </div>
-                {html === null && (
+                {!pilotDashboard && html === null && (
                 <>
                 <TextareaAIEdit
                     textareaRef={bodyRef}
@@ -881,10 +882,10 @@ function ComposeWindowInner({
 
                     <HtmlModeToggle state={bodyState} disabled={aiDraft.phase !== "idle"} />
 
-                    <InsertBookingLink
+                    {!pilotDashboard && <InsertBookingLink
                         email={to[0]}
                         onInsert={(text) => bodyState.setValue((b) => capPlain(withText(b, text)))}
-                    />
+                    />}
 
                     {(body || html !== null) && (
                         <button

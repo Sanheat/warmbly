@@ -12,6 +12,7 @@
 // editor's own body-portaled popovers (variable menu, type-ahead, condition
 // builder) stay interactive inside it.
 
+import { pilotDashboard } from "@/lib/pilotDashboard";
 import React from "react";
 import { createPortal } from "react-dom";
 import { Node as TiptapNode, mergeAttributes } from "@tiptap/core";
@@ -133,6 +134,10 @@ function AIVariableChip({ node, updateAttributes, deleteNode, selected, editor }
     }, [editor, node.attrs.id]);
 
     const label = config.name?.trim() || (config.prompt ? truncate(config.prompt, 44) : "") || "Set up AI block";
+
+    if (pilotDashboard) {
+        return <NodeViewWrapper as="span" className="tpl-ai-wrap"><span className="tpl-ai">{label}</span></NodeViewWrapper>;
+    }
 
     return (
         <NodeViewWrapper as="span" className="tpl-ai-wrap">

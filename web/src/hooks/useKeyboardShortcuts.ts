@@ -9,6 +9,7 @@
 // needs something the current screen does not provide is hidden rather than
 // shown dead.
 
+import { pilotDashboard } from '@/lib/pilotDashboard'
 import { useCallback, useEffect, type KeyboardEvent as ReactKeyboardEvent } from 'react'
 import { useNavigate } from '@tanstack/react-router'
 import { useAppStore } from '@/stores'
@@ -113,7 +114,7 @@ export const globalShortcuts: GlobalShortcut[] = [
     description: 'Open / close Remie',
     group: 'assistant',
     whileTyping: true,
-    available: () => checkPermission('USE_AI'),
+    available: () => !pilotDashboard && checkPermission('USE_AI'),
     match: (e) => mod(e) && keyOf(e) === 'i',
     run: () => {
       const s = useAppStore.getState()
@@ -291,7 +292,7 @@ export interface PanelShortcut extends ShortcutRow {
   run: (ctx: PanelCtx) => void
 }
 
-const assistantAvailable = () => checkPermission('USE_AI')
+const assistantAvailable = () => !pilotDashboard && checkPermission('USE_AI')
 
 export const panelShortcuts: PanelShortcut[] = [
   {

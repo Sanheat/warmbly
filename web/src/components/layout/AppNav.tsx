@@ -7,6 +7,7 @@
 // sidebar should reflect that rather than nag with a CTA.
 
 import { Link, useLocation } from "@tanstack/react-router";
+import { isHiddenDashboardPath, pilotDashboard } from "@/lib/pilotDashboard";
 import {
     ClipboardListIcon,
     BarChart3Icon,
@@ -400,7 +401,7 @@ function NavRow({ item, collapsed = false }: { item: NavItem; collapsed?: boolea
                     "Campaigns"/"Accounts" used to clip it at narrower widths. */}
                 <span className={labelFade(collapsed)}>
                     <span className="truncate flex-1 min-w-0">{item.title}</span>
-                    {item.crmProvider && !locked && <CrmProviderMark />}
+                    {!pilotDashboard && item.crmProvider && !locked && <CrmProviderMark />}
                     {item.advisorSurface && !locked && !collapsed && <AdvisorNavBadge surface={item.advisorSurface} />}
                     {item.indicator === "campaigns" && !locked && <CampaignActivity />}
                     {item.indicator === "accounts" && !locked && <MailboxActivity />}
@@ -435,7 +436,7 @@ function NavRow({ item, collapsed = false }: { item: NavItem; collapsed?: boolea
                         <AdvisorNavBadge surface={item.advisorSurface} dot />
                     </span>
                 )}
-                {collapsed && item.crmProvider && !locked && <CrmReconnectDot />}
+                {!pilotDashboard && collapsed && item.crmProvider && !locked && <CrmReconnectDot />}
                 {collapsed && badge != null && badge > 0 && (
                     <span className={cn("absolute -right-0.5 -top-0.5 min-w-[15px] h-[15px] px-1 rounded-full bg-red-500 text-white text-[9px] font-medium leading-none flex items-center justify-center tabular-nums ring-2 ring-white", RAIL_MARK_IN)}>
                         <span className="sr-only">{badge} unread</span>
@@ -791,7 +792,11 @@ function Section({
 
     // Folded, a section keeps only the row you are on, in the rail and the
     // full sidebar alike, so where you are never folds away with the rest.
-    const permitted = section.items.filter((item) => item.rolesAllowed !== "manage" || access.canManage);
+    const permitted = section.items.filter((item) =>
+        !isHiddenDashboardPath(item.url) &&
+        (!pilotDashboard || item.url !== "/app/deliverability") &&
+        (item.rolesAllowed !== "manage" || access.canManage),
+    );
     const shown = folded ? permitted.filter((item) => isNavItemActive(pathname, item)) : permitted;
     const hiddenSurfaces = folded
         ? permitted.flatMap((item) =>

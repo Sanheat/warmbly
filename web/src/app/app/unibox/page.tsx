@@ -9,6 +9,7 @@
 // Every count in the rail comes from /unibox/overview in one round trip,
 // so there is no metric strip: the numbers live where the clicks are.
 
+import { pilotDashboard } from "@/lib/pilotDashboard";
 import React from "react";
 import { useNavigate, useParams } from "@tanstack/react-router";
 import { useSearchParams } from "@/hooks/useSearchParams";
@@ -68,7 +69,7 @@ export default function UniboxPage() {
   const navigate = useNavigate();
   const [scopeSheetOpen, setScopeSheetOpen] = React.useState(false);
   const social = useSocialUnibox(overview.data?.social_unread);
-  const socialRail = social.visible ? { unread: social.unread } : undefined;
+  const socialRail = !pilotDashboard && social.visible ? { unread: social.unread } : undefined;
 
   // ── Pane widths ────────────────────────────────────────────────
   // The list column is drag-resizable against the thread pane and the width is

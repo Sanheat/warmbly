@@ -1,6 +1,7 @@
 // Side panel editors for the campaign step builder: a path's condition, a
 // step's type and action settings, and the campaign-wide reply controls.
 
+import { pilotDashboard } from "@/lib/pilotDashboard";
 import React from "react";
 import {
     AlertTriangleIcon,
@@ -476,14 +477,16 @@ export function NodeTypeSwitcher({
     const items: { value: "email" | SequenceActionType; label: string; Icon: React.ComponentType<{ className?: string }>; tint: string }[] = [
         { value: "email", label: "Send email", Icon: MailIcon, tint: "text-sky-600" },
         { value: "switch", label: SWITCH_OPTION.label, Icon: SplitIcon, tint: "text-purple-600" },
-        { value: "ai_step", label: AI_STEP_OPTION.label, Icon: SparklesIcon, tint: "text-purple-600" },
+        ...(!pilotDashboard || current === "ai_step"
+            ? [{ value: "ai_step" as const, label: AI_STEP_OPTION.label, Icon: SparklesIcon, tint: "text-purple-600" }]
+            : []),
         ...ADD_ACTION_OPTIONS.map((o) => ({
             value: o.type,
             label: o.label,
             Icon: ACTION_META[o.type].Icon,
             tint: ACTION_META[o.type].tint,
         })),
-        ...(social || isSocialAction(current)
+        ...((!pilotDashboard && social) || isSocialAction(current)
             ? [{ value: SOCIAL_OPTION.type, label: SOCIAL_OPTION.label, Icon: current === "social" ? ({ className }: { className?: string }) => <SocialStepIcon social={sequence.action?.social} className={className} /> : ACTION_META.social.Icon, tint: ACTION_META.social.tint }]
             : []),
     ];

@@ -2,6 +2,7 @@
 // Whoever runs the client's inboxes can do it here, or the client can do it from a link.
 
 import React from "react";
+import { pilotDashboard } from "@/lib/pilotDashboard";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowLeftIcon, ChevronRightIcon, FileSpreadsheetIcon, Link2Icon, MailPlusIcon, PackageIcon, PlusIcon } from "lucide-react";
 
@@ -158,7 +159,7 @@ export default function AddMailboxesDialog({
                         ) : (
                             client && (
                                 <div className="space-y-2">
-                                    {accounts.map((a) => (
+                                    {!pilotDashboard && accounts.map((a) => (
                                         <Option
                                             key={a.id}
                                             icon={<ProviderLogo id={a.vendor} size="sm" framed={false} title="" />}
@@ -168,13 +169,13 @@ export default function AddMailboxesDialog({
                                             onClick={() => onChoose({ how: "vendor", orgId: client.organization_id, accountId: a.id })}
                                         />
                                     ))}
-                                    <Option
+                                    {!pilotDashboard && <Option
                                         icon={<PackageIcon className="w-3.5 h-3.5" />}
                                         title={accounts.length ? "From another vendor account" : "From an inbox vendor"}
                                         body="Zapmail, InboxKit, Mailforge and others: paste an API key and pick the mailboxes."
                                         disabled={busy}
                                         onClick={() => onChoose({ how: "vendor", orgId: client.organization_id })}
-                                    />
+                                    />}
                                     <Option
                                         icon={<FileSpreadsheetIcon className="w-3.5 h-3.5" />}
                                         title="Import a file or a list"
@@ -185,7 +186,7 @@ export default function AddMailboxesDialog({
                                     <Option
                                         icon={<MailPlusIcon className="w-3.5 h-3.5" />}
                                         title="Connect one yourself"
-                                        body="Google or Microsoft sign-in, or IMAP and SMTP details, one mailbox at a time."
+                                        body={pilotDashboard ? "Google app password or SMTP and IMAP details." : "Google or Microsoft sign-in, or IMAP and SMTP details, one mailbox at a time."}
                                         disabled={busy}
                                         onClick={() => onChoose({ how: "single", orgId: client.organization_id })}
                                     />

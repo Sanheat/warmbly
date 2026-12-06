@@ -6,6 +6,7 @@
 // campaign is known), a "send test" action, template validity warnings, and
 // the advisory content score.
 
+import { pilotDashboard } from "@/lib/pilotDashboard";
 import React from "react";
 import {
     AlertCircleIcon,
@@ -134,7 +135,7 @@ export default function EmailContentEditor({
 
     // Preview context: null contact = the built-in sample; the mailbox defaults
     // to the campaign's first enabled sender once the pool has loaded.
-    const canAI = usePermission("USE_AI");
+    const canAI = usePermission("USE_AI") && !pilotDashboard;
     const [subjectAIOpen, setSubjectAIOpen] = React.useState(false);
     const subjectSample = renderPreview(subject).trim();
     const [previewContact, setPreviewContact] = React.useState<Contact | null>(null);

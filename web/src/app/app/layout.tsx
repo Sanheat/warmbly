@@ -1,3 +1,4 @@
+import { pilotDashboard } from "@/lib/pilotDashboard";
 import LinkProvider from "@/hooks/LinkProvider";
 import SocketProvider from "@/hooks/SocketProvider";
 import { UserProvider } from "@/hooks/UserProvider";
@@ -68,7 +69,7 @@ export default function RootAppLayout() {
                         <PasskeyEnrollPrompt />
                         <PermissionDeniedModal />
                         <ReauthModal />
-                        <InsufficientBalanceDialog />
+                        {!pilotDashboard && <InsufficientBalanceDialog />}
                     </Suspense>
                 </UpgradeDialogProvider>
             </ConfirmProvider>

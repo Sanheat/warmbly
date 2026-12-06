@@ -1,5 +1,6 @@
 // The floating bar over selected sending domains: set tracking and redirects in
 // bulk, re-check DNS, copy or export what is still to add, and clear either.
+import { pilotDashboard } from "@/lib/pilotDashboard";
 import React from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import toast from "react-hot-toast/headless";
@@ -106,7 +107,7 @@ export default function DomainSelectionBar({
 
     async function checkDns() {
         // A lone host waiting for DNS is re-applied as is, which re-checks its CNAME; the redirect is verified.
-        const hosts = selected.filter((d) => d.tracking_domains.length === 1 && trackingState(d) === "pending");
+        const hosts = pilotDashboard ? [] : selected.filter((d) => d.tracking_domains.length === 1 && trackingState(d) === "pending");
         const redirects = selected.filter((d) => d.redirect && !d.redirect.verified);
         if (hosts.length + redirects.length === 0) {
             toast.success("Nothing is waiting for DNS on these domains");
@@ -123,7 +124,7 @@ export default function DomainSelectionBar({
     }
 
     async function copyRecords() {
-        const pendingHosts = selected.flatMap((d) => d.tracking_domains.filter((t) => !t.verified).map((t) => ({ d, host: t.host })));
+        const pendingHosts = pilotDashboard ? [] : selected.flatMap((d) => d.tracking_domains.filter((t) => !t.verified).map((t) => ({ d, host: t.host })));
         const redirectRows = selected.flatMap((d) =>
             d.redirect && !d.redirect.verified ? d.redirect.records.filter((r) => !r.ok).map((r) => ({ d, r })) : [],
         );
@@ -207,14 +208,14 @@ export default function DomainSelectionBar({
                         <CheckIcon className="w-3 h-3" />
                         <span>{count.toLocaleString()} selected</span>
                     </div>
-                    <button
+                    {!pilotDashboard && <button
                         type="button"
                         onClick={onTracking}
                         className="inline-flex items-center gap-1.5 h-7 px-2.5 rounded text-[12px] font-medium text-sky-700 hover:bg-sky-50 transition-colors"
                     >
                         <MousePointerClickIcon className="w-3.5 h-3.5" />
                         Tracking domain
-                    </button>
+                    </button>}
                     <button
                         type="button"
                         onClick={onRedirect}
@@ -245,9 +246,9 @@ export default function DomainSelectionBar({
                                 Export as CSV
                             </PopoverMenuItem>
                             <PopoverMenuSeparator />
-                            <PopoverMenuItem danger disabled={!hasTracking} icon={<Trash2Icon className="w-3 h-3" />} onSelect={clearTracking}>
+                            {!pilotDashboard && <PopoverMenuItem danger disabled={!hasTracking} icon={<Trash2Icon className="w-3 h-3" />} onSelect={clearTracking}>
                                 Clear tracking domain
-                            </PopoverMenuItem>
+                            </PopoverMenuItem>}
                             <PopoverMenuItem danger disabled={!hasRedirect} icon={<Trash2Icon className="w-3 h-3" />} onSelect={removeRedirects}>
                                 Remove redirect
                             </PopoverMenuItem>

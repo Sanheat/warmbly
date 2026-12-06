@@ -1,6 +1,7 @@
 // Per-action defaults, labels and one-line summaries shared by the campaign
 // step builder's cards, picker and editors.
 
+import { pilotDashboard } from "@/lib/pilotDashboard";
 import type React from "react";
 import {
     ArrowRightLeftIcon,
@@ -170,7 +171,7 @@ export const BRANCH_PATH_OPTIONS: SelectOption[] = [
 
 // The action types the step picker offers. A path simply ends where nothing
 // follows it, so there is no "end" action.
-export const ADD_ACTION_OPTIONS: { type: SequenceActionType; label: string }[] = [
+const ACTION_OPTIONS: { type: SequenceActionType; label: string }[] = [
     { type: "add_tag", label: "Add label" },
     { type: "remove_tag", label: "Remove label" },
     { type: "add_to_segment", label: "Add to segment" },
@@ -183,6 +184,10 @@ export const ADD_ACTION_OPTIONS: { type: SequenceActionType; label: string }[] =
     { type: "run_automation", label: "Run automation" },
     { type: "fire_event", label: "Fire event" },
 ];
+
+export const ADD_ACTION_OPTIONS = ACTION_OPTIONS.filter(({ type }) =>
+    !pilotDashboard || (type !== "run_automation" && type !== "fire_event"),
+);
 
 // Switch is a router like Condition, not a side effect — the menus list it in
 // the routing group, so it stays out of ADD_ACTION_OPTIONS.

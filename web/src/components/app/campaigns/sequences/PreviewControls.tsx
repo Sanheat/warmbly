@@ -3,6 +3,7 @@
 // to an address through that mailbox. Shared by the original step and its A/B
 // variants so every arm previews against the same lead and sender.
 
+import { pilotDashboard } from "@/lib/pilotDashboard";
 import React from "react";
 import { ChevronLeftIcon, ChevronRightIcon, Loader2Icon, MailCheckIcon, MailIcon, SendIcon, UserRoundIcon } from "lucide-react";
 import toast from "react-hot-toast/headless";
@@ -277,6 +278,7 @@ export function SendTestButton({
 export function PlacementTestButton({ campaignId, stepId, dirty }: { campaignId: string; stepId: string; dirty: boolean }) {
     const [open, setOpen] = React.useState(false);
     const canStart = usePermission("SEND_CAMPAIGNS");
+    if (pilotDashboard) return null;
     const onClick = () => {
         if (!canStart) {
             showPermissionDenied("SEND_CAMPAIGNS");

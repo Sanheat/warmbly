@@ -3,6 +3,7 @@
 // finish it afterwards: failures grouped by cause with their fix, a retry per
 // cause (optionally with a new password), a per-row fix, and Sign in for rows
 // that connect with Google or Microsoft sign-in.
+import { pilotDashboard } from "@/lib/pilotDashboard";
 import React from "react";
 import useBrowseState from "@/hooks/useBrowseState";
 import { importFilter } from "@/lib/browse-accounts-analytics";
@@ -121,7 +122,7 @@ export default function RunStep({
     }, [oauth.busy]);
 
     // Rows that need Microsoft sign-in can connect through one admin consent instead.
-    const msGrants = useGrantConfig(true).data?.microsoft_enabled === true;
+    const msGrants = useGrantConfig(!pilotDashboard).data?.microsoft_enabled === true && !pilotDashboard;
     const [granted, setGranted] = React.useState<DomainGrant | null>(null);
     const consent = useMicrosoftAdminConsent(setGranted);
 
@@ -174,6 +175,7 @@ export default function RunStep({
 
     // Which provider a row signs in with, when this deployment offers it one.
     const signInProvider = (row: ImportRow) => {
+        if (pilotDashboard) return null;
         const provider = mailHostOAuthProvider(row.mail_host);
         if (!provider) return null;
         // Personal Gmail connects with an app password, never Google sign-in.
@@ -396,7 +398,7 @@ export default function RunStep({
                     </div>
                 )}
 
-                {signinWaiting > 0 && (
+                {!pilotDashboard && signinWaiting > 0 && (
                     <div className="rounded-md border border-sky-200 bg-sky-50/60 px-3 py-2.5 flex items-start gap-2.5">
                         <LogInIcon className="w-3.5 h-3.5 text-sky-600 mt-0.5 shrink-0" />
                         <div className="min-w-0 flex-1">
@@ -725,7 +727,7 @@ function CauseCard({
                     </button>
                 )}
                 {signin && (
-                    <span className="text-[11px] text-slate-500">Use Sign in on each of these rows.</span>
+                    <span className="text-[11px] text-slate-500">{pilotDashboard ? "This provider requires sign-in. Import mailboxes that accept a password over IMAP and SMTP." : "Use Sign in on each of these rows."}</span>
                 )}
             </div>
             {passwordCause && canRetry && (

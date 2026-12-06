@@ -2,6 +2,7 @@
 // it has found so far, and the one-click path to a connected verifier. Verdicts
 // change in the background, so the bar and the numbers animate as they land.
 
+import { pilotDashboard } from "@/lib/pilotDashboard";
 import React from "react";
 import { Link } from "@tanstack/react-router";
 import { motion } from "framer-motion";
@@ -74,13 +75,13 @@ export default function VerificationSettings() {
                                     <AnimatedNumber value={data.credits} className="font-medium tabular-nums" /> credits
                                 </span>
                             )}
-                            <Link
+                            {!pilotDashboard && <Link
                                 to="/app/integrations"
                                 className="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-md bg-sky-600 hover:bg-sky-700 text-white text-[12px] font-medium transition-colors"
                             >
                                 {data.connection_id ? "Manage connection" : "Connect verification service"}
                                 <ArrowRightIcon className="w-3.5 h-3.5" />
-                            </Link>
+                            </Link>}
                         </div>
                     </div>
 

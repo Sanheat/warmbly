@@ -1,6 +1,7 @@
 // Sending domains: every domain the workspace sends from, its authentication,
 // the tracking host its mailboxes use, whether its root redirects to the
 // company website, and the inbox vendor that holds it. A row opens the drawer.
+import { pilotDashboard } from "@/lib/pilotDashboard";
 import React from "react";
 import useBrowseState from "@/hooks/useBrowseState";
 import { browseString, domainFilter, domainTab } from "@/lib/browse-accounts-analytics";
@@ -100,7 +101,7 @@ export default function SendingDomainsPage() {
     const purchased = useStoreDomains(canView && listable);
     const purchasedCount = purchased.data?.data.length ?? 0;
     // The tab shows while the store is on or holds live purchases, and stays for a workspace that already owns domains from it; never in a managed one.
-    const showPurchased = !managed && (listable || purchasedCount > 0);
+    const showPurchased = !pilotDashboard && !managed && (listable || purchasedCount > 0);
     const domains = list.data?.data;
     const all = React.useMemo(() => domains ?? [], [domains]);
     const stats = React.useMemo(() => domainStats(all), [all]);
@@ -123,7 +124,7 @@ export default function SendingDomainsPage() {
     }, [all, storeDomains]);
     // Dismissed for the domains it named; a domain added later brings it back.
     const nudgeKey = todo.union.slice().sort().join(",");
-    const showNudge = todo.union.length > 0 && nudgeHidden !== nudgeKey;
+    const showNudge = !pilotDashboard && todo.union.length > 0 && nudgeHidden !== nudgeKey;
 
     // A domain that left the list leaves the selection too.
     React.useEffect(() => {
@@ -162,7 +163,7 @@ export default function SendingDomainsPage() {
             else shown.forEach((d) => next.add(d.domain));
             return next;
         });
-    const openBulk = (domains: string[], tracking: boolean, redirect: boolean) => setBulk({ domains, tracking, redirect });
+    const openBulk = (domains: string[], tracking: boolean, redirect: boolean) => setBulk({ domains, tracking: !pilotDashboard && tracking, redirect });
 
     // ?tab=purchased, where the store's renewal and payment notices link, opens the Purchased tab.
     React.useEffect(() => {
@@ -183,7 +184,7 @@ export default function SendingDomainsPage() {
         const d = searchParams.get("domain");
         if (!d) return;
         const t = searchParams.get("tab");
-        const nextTab = t === "redirect" || t === "tracking" ? t : "overview";
+        const nextTab = t === "redirect" || (!pilotDashboard && t === "tracking") ? t : "overview";
         setTabIntent(nextTab);
         if (open === d.toLowerCase()) setTab(nextTab);
         setOpen(d.toLowerCase());
@@ -440,7 +441,7 @@ export default function SendingDomainsPage() {
                 )}
             </PageBody>
 
-            <SendingDomainDrawer domains={domains} open={open} tab={tab} setTab={setTab} onClose={() => setOpen("")} />
+            <SendingDomainDrawer domains={domains} open={open} tab={pilotDashboard && tab === "tracking" ? "overview" : tab} setTab={setTab} onClose={() => setOpen("")} />
 
             <DomainSelectionBar
                 selected={selectedDomains}

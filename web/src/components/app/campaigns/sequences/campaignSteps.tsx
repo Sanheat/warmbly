@@ -1,6 +1,7 @@
 // How each campaign step reads on the canvas, what it still needs before it can
 // send, and what the add-step picker offers.
 
+import { pilotDashboard } from "@/lib/pilotDashboard";
 import React from "react";
 import { CornerDownRightIcon, GitBranchIcon, LogInIcon, MailIcon, MessageSquareReplyIcon, MessagesSquareIcon, SparklesIcon, SplitIcon, UserCheckIcon, UserRoundSearchIcon, WorkflowIcon, ZapIcon } from "lucide-react";
 import type Sequence from "@/lib/api/models/app/campaigns/sequences/Sequence";
@@ -200,7 +201,7 @@ export function pickerItems({
             children: gotoCandidates.map(({ id, view }) => ({ key: `goto:${id}`, group: "Steps", label: view.title, description: view.kicker, icon: view.icon, tone: view.tone })),
         });
     }
-    items.push({
+    if (!pilotDashboard) items.push({
         key: "action:ai_step",
         group: "AI",
         label: "AI step",
@@ -210,7 +211,7 @@ export function pickerItems({
         keywords: "agent llm",
         disabledReason: block,
     });
-    if (social) {
+    if (!pilotDashboard && social) {
         items.push({
             key: `action:${SOCIAL_OPTION.type}`,
             group: "Social",

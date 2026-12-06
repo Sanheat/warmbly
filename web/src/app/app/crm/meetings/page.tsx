@@ -11,6 +11,7 @@
 // status / text filters + offset infinite scroll; header totals are COUNTs over
 // the whole set via /meetings/summary, not a reduce over the loaded page.
 
+import { pilotDashboard } from "@/lib/pilotDashboard";
 import React from "react";
 import useBrowseState from "@/hooks/useBrowseState";
 import { UserContext } from "@/hooks/context/user";
@@ -169,14 +170,16 @@ function MeetingsBrowser() {
     const rows = meetings ?? [];
     // Provider mode with meeting logging on: booked calls also land in the CRM.
     const { isExternal, crm, settings } = useCrmProvider();
-    const logsToCrm = isExternal && !!settings?.config?.activity?.meetings;
+    const logsToCrm = !pilotDashboard && isExternal && !!settings?.config?.activity?.meetings;
 
     return (
         <Page>
             <PageTopbar eyebrow="Meetings / Calls" subtitle="Calls you schedule, and calls prospects book with you">
-                <TopbarAction href="/app/integrations" variant="ghost" icon={<CableIcon className="w-3.5 h-3.5" />}>
-                    Calendars
-                </TopbarAction>
+                {!pilotDashboard && (
+                    <TopbarAction href="/app/integrations" variant="ghost" icon={<CableIcon className="w-3.5 h-3.5" />}>
+                        Calendars
+                    </TopbarAction>
+                )}
                 <TopbarAction onClick={() => setCreating(true)} icon={<PlusIcon className="w-3.5 h-3.5" />}>
                     New meeting
                 </TopbarAction>
@@ -237,15 +240,17 @@ function MeetingsBrowser() {
                 ) : rows.length === 0 ? (
                     <EmptyBlock
                         title={timeframe === "upcoming" ? "No upcoming meetings" : "No meetings yet"}
-                        body="Schedule a call with a contact, or connect Calendly / Cal.com so calls prospects book land here automatically."
+                        body={pilotDashboard ? "Schedule a call with a contact." : "Schedule a call with a contact, or connect Calendly / Cal.com so calls prospects book land here automatically."}
                         cta={
                             <>
                                 <TopbarAction onClick={() => setCreating(true)} icon={<PlusIcon className="w-3.5 h-3.5" />}>
                                     New meeting
                                 </TopbarAction>
-                                <TopbarAction href="/app/integrations" variant="ghost" icon={<CableIcon className="w-3.5 h-3.5" />}>
-                                    Connect a calendar
-                                </TopbarAction>
+                                {!pilotDashboard && (
+                                    <TopbarAction href="/app/integrations" variant="ghost" icon={<CableIcon className="w-3.5 h-3.5" />}>
+                                        Connect a calendar
+                                    </TopbarAction>
+                                )}
                             </>
                         }
                     />

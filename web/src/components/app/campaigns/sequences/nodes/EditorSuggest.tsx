@@ -5,6 +5,7 @@
 // virtual caret so it follows the caret and stays glued through scroll. Driven
 // per editor (not a global plugin) so several editors can share a page.
 
+import { pilotDashboard } from "@/lib/pilotDashboard";
 import React from "react";
 import { createPortal } from "react-dom";
 import type { Editor } from "@tiptap/react";
@@ -112,8 +113,8 @@ export default function EditorSuggest({
     forms?: boolean;
 }) {
     const { data: customKeys = [] } = useCustomFieldKeys();
-    const { data: allForms = [] } = useForms();
-    const forms = React.useMemo(() => (offerForms ? allForms : []), [offerForms, allForms]);
+    const { data: allForms = [] } = useForms(offerForms && !pilotDashboard);
+    const forms = React.useMemo(() => (offerForms && !pilotDashboard ? allForms : []), [offerForms, allForms]);
     const [trigger, setTrigger] = React.useState<{ from: number; query: string } | null>(null);
     const [active, setActive] = React.useState(0);
 

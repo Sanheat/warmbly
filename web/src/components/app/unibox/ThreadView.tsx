@@ -5,6 +5,7 @@
 // on the right, each under a tooltip. Snooze has presets and a custom "pick a
 // time" path.
 
+import { pilotDashboard } from "@/lib/pilotDashboard";
 import React from "react";
 import { useParams } from "@tanstack/react-router";
 import { AnimatePresence, motion } from "framer-motion";
@@ -181,6 +182,7 @@ export function ThreadView({ threadId, emailId, onClose }: ThreadViewProps) {
   const [replySeed, setReplySeed] = React.useState<ReplySeed | null>(null);
   const openReply = React.useCallback(
     (messageId: string, mode: ReplyMode, seed: ReplySeed | null = null) => {
+      if (pilotDashboard && mode === "forward") return;
       setReplySeed(seed);
       setReplyState({ messageId, mode });
     },
@@ -199,8 +201,9 @@ export function ThreadView({ threadId, emailId, onClose }: ThreadViewProps) {
     const identity = JSON.stringify([userId, orgId, threadId]);
     if (reopenedFor.current === identity) return;
     reopenedFor.current = identity;
+    const modes: ReplyMode[] = pilotDashboard ? ["reply"] : ["reply", "forward"];
     for (const message of [...msgs].reverse()) {
-      for (const mode of ["reply", "forward"] as const) {
+      for (const mode of modes) {
         if (loadReplyDraft(replyDraftKey(userId, orgId, threadId, message.id, mode))) {
           openReply(message.id, mode);
           return;
@@ -213,7 +216,7 @@ export function ThreadView({ threadId, emailId, onClose }: ThreadViewProps) {
   // the exact content that was about to go out.
   const pendingRestore = useOutboxStore((s) => s.pendingReplyRestore);
   React.useEffect(() => {
-    if (!pendingRestore || pendingRestore.threadId !== threadId) return;
+    if (!pendingRestore || pendingRestore.threadId !== threadId || (pilotDashboard && pendingRestore.mode === "forward")) return;
     useOutboxStore.getState().setReplyRestore(null);
     openReply(pendingRestore.messageId, pendingRestore.mode, {
       to: pendingRestore.to,
@@ -685,7 +688,7 @@ export function ThreadView({ threadId, emailId, onClose }: ThreadViewProps) {
                 : undefined
             }
             onReply={readOnly ? undefined : () => openReply(email.id, "reply")}
-            onForward={readOnly ? undefined : () => openReply(email.id, "forward")}
+            onForward={readOnly || pilotDashboard ? undefined : () => openReply(email.id, "forward")}
           />
         ))}
         {(scheduledQ.data?.data ?? []).map((item) => (
@@ -698,7 +701,7 @@ export function ThreadView({ threadId, emailId, onClose }: ThreadViewProps) {
         ))}
       </motion.div>
 
-      {!restricted && <AgentDraftCard threadId={threadId} />}
+      {!pilotDashboard && !restricted && <AgentDraftCard threadId={threadId} />}
 
       {!readOnly && (
       <AnimatePresence mode="wait" initial={false}>
@@ -735,7 +738,7 @@ export function ThreadView({ threadId, emailId, onClose }: ThreadViewProps) {
               <CornerUpLeftIcon className="w-3 h-3" />
               Reply
             </button>
-            <button
+            {!pilotDashboard && <button
               type="button"
               onClick={() => {
                 const last = messages[messages.length - 1];
@@ -746,7 +749,7 @@ export function ThreadView({ threadId, emailId, onClose }: ThreadViewProps) {
             >
               <ForwardIcon className="w-3 h-3" />
               Forward
-            </button>
+            </button>}
           </motion.div>
         )}
       </AnimatePresence>

@@ -4,10 +4,13 @@
 // is keyed under ["analytics", ...] which useRealtimeEvents already invalidates.
 // The visible sections and the time window are user-customizable and persisted.
 
+import { pilotDashboard } from "@/lib/pilotDashboard";
 import { useMemo } from "react";
 import useBrowseState from "@/hooks/useBrowseState";
 import { deliverabilityView, deliverabilityHiddenMetrics } from "@/lib/browse-accounts-analytics";
 import { Link } from "@tanstack/react-router";
+import { usePermission } from "@/hooks/usePermission";
+import { NoAccess } from "@/components/layout/NoAccess";
 import { AlertTriangleIcon, ArrowUpRightIcon, CheckIcon, RefreshCcwIcon, SlidersHorizontalIcon } from "lucide-react";
 import { EmptyBlock, Page, PageBody, PageTopbar, SectionBar, Stat, StatStrip } from "@/components/layout/Page";
 import { TrendStat } from "@/components/ui/TrendStat";
@@ -52,8 +55,10 @@ const METRICS: { key: Metric; label: string; tone: DitherTone }[] = [
 const SECTIONS: { key: SectionKey; label: string }[] = [
     { key: "chart", label: "Over time" },
     { key: "totals", label: "Window totals" },
-    { key: "placement", label: "Warmup inbox placement" },
-    { key: "providers", label: "Seed test placement by provider" },
+    ...(!pilotDashboard ? [
+        { key: "placement" as const, label: "Warmup inbox placement" },
+        { key: "providers" as const, label: "Seed test placement by provider" },
+    ] : []),
     { key: "mailboxes", label: "Mailboxes at risk" },
     { key: "campaigns", label: "Campaigns at risk" },
 ];
@@ -127,6 +132,12 @@ function BandChip({ band }: { band: DeliverabilityBand }) {
 }
 
 export default function DeliverabilityPage() {
+    const canView = usePermission("VIEW_ANALYTICS");
+    if (!canView) return <NoAccess feature="deliverability" permissionLabel="View analytics" />;
+    return <DeliverabilityContent />;
+}
+
+function DeliverabilityContent() {
     const [view, setView] = useBrowseState<ViewPrefs>("deliverability.view", loadView, deliverabilityView);
     // Legend toggles: every metric charts together; sends draw in their own
     // strip, so they never dwarf the failure signals above them.
@@ -320,9 +331,9 @@ export default function DeliverabilityPage() {
                         </div>
                     )}
 
-                    {show("placement") && <WarmupPlacementSection days={RANGE_DAYS[view.range]} />}
+                    {!pilotDashboard && show("placement") && <WarmupPlacementSection days={RANGE_DAYS[view.range]} />}
 
-                    {show("providers") && (
+                    {!pilotDashboard && show("providers") && (
                         <>
                             <SectionBar label="Seed test placement by provider" count={d?.by_provider?.length || undefined}>
                                 <Link to="/app/placement" className="inline-flex items-center gap-1 text-[11px] text-slate-500 hover:text-slate-900 transition-colors">

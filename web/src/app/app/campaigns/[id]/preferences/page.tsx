@@ -1,3 +1,4 @@
+import { pilotDashboard } from "@/lib/pilotDashboard";
 import PermissionButton from "@/components/ui/PermissionButton";
 import React from "react";
 import { AnimatePresence, motion } from "framer-motion";
@@ -201,15 +202,17 @@ export default function CampaignPreferences() {
     React.useEffect(() => {
         if (socialSaved) setSocialIds(socialSaved);
     }, [socialSaved]);
-    const showSocial = !!socialStatus.data?.available || !!socialSaved?.length;
-    const socialDirty = !!socialSaved && !sameIdSet(socialIds, socialSaved);
+    const showSocial = !pilotDashboard && (!!socialStatus.data?.available || !!socialSaved?.length);
+    const socialDirty = showSocial && !!socialSaved && !sameIdSet(socialIds, socialSaved);
     // The channels the sequence's social steps use, so their sender groups come first.
     const steps = useQuery({ queryKey: ["campaigns", campaign.id, "sequences"], queryFn: () => getSequences(campaign.id), enabled: showSocial });
     const stepChannels = React.useMemo(
         () => [...new Set((steps.data ?? []).flatMap((s) => (s.kind === "action" && isSocialAction(s.action?.type ?? "") && s.action?.social?.channel ? [s.action.social.channel] : [])))] as SocialChannel[],
         [steps.data],
     );
-    const sections = React.useMemo(() => SECTIONS.filter((s) => s.id !== "social" || showSocial), [showSocial]);
+    const sections = React.useMemo(() => SECTIONS.filter((s) =>
+        (!pilotDashboard || s.id !== "placement") && (s.id !== "social" || showSocial),
+    ), [showSocial]);
 
     const ids = React.useMemo(() => sections.map((s) => s.id), [sections]);
     const { activeId, scrollTo } = useScrollSpy(ids);

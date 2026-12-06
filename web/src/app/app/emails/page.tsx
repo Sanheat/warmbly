@@ -1,3 +1,4 @@
+import { pilotDashboard } from "@/lib/pilotDashboard";
 import { RiFireLine, RiMoreLine } from "@remixicon/react";
 import React, { useCallback, useEffect, useMemo, useRef } from "react";
 import useBrowseState from "@/hooks/useBrowseState";
@@ -211,7 +212,8 @@ export default function AddressesPage() {
     const { connected: cloudConnected, rowFor: cloudRowFor, unavailable: cloudUnavailable } = cloud;
     const authConfig = useAuthConfig();
     const authConfigLoading = authConfig.isLoading;
-    const storeOn = useStoreEnabled(canView).selling;
+    const canViewDeliverability = usePermission("VIEW_ANALYTICS");
+    const storeOn = useStoreEnabled(canView && !pilotDashboard).selling;
     const emptyCopy = addMailboxesCopy({ partner: usePartnerManaged(), storeOn, writable: useWorkspaceWritable().writable });
 
     // One query for the whole surface; each row reads its own advice out of the
@@ -622,7 +624,12 @@ export default function AddressesPage() {
                 <TopbarAction variant="ghost" href="/app/emails/domains" icon={<GlobeIcon className="w-3 h-3" />}>
                     <span className="sr-only sm:not-sr-only">Sending domains</span>
                 </TopbarAction>
-                <MailboxesOrdersLink />
+                {pilotDashboard && canViewDeliverability && (
+                    <TopbarAction variant="ghost" href="/app/deliverability" icon={<MailCheckIcon className="w-3 h-3" />}>
+                        <span className="sr-only sm:not-sr-only">Deliverability</span>
+                    </TopbarAction>
+                )}
+                {!pilotDashboard && <MailboxesOrdersLink />}
                 <TopbarAction writes variant="ghost" onClick={() => setInviteOpen(true)} icon={<Link2Icon className="w-3 h-3" />}>
                     <span className="sr-only sm:not-sr-only">Invite client to connect</span>
                 </TopbarAction>
@@ -690,8 +697,8 @@ export default function AddressesPage() {
                 <div className="px-5 py-3 flex flex-col gap-2 empty:hidden">
                     <AdvisorSummaryBar surface="emails" noun="mailbox" nounPlural="mailboxes" />
                     <SigninMigrationBanner total={migration.data?.total ?? 0} groups={migration.data?.data} onOpen={() => openMigration()} />
-                    <CloudPoolBanner />
-                    {!emailsData.isLoading && <CloudPathsPanel mailboxCount={stats.total} onAdd={() => p?.setAddEmail(true)} />}
+                    {!pilotDashboard && <CloudPoolBanner />}
+                    {!pilotDashboard && !emailsData.isLoading && <CloudPathsPanel mailboxCount={stats.total} onAdd={() => p?.setAddEmail(true)} />}
                     {/* Hosted, the pool is thousands of mailboxes: the pool-size advice is self-host only. */}
                     {cloud.selfHosted && (
                         <WarmupCoverageNotice
@@ -1426,7 +1433,7 @@ const MailboxRow = React.memo(function MailboxRow({
                                     <PopoverMenuSeparator />
                                 </>
                             )}
-                            {localOwned && cloudConnected && cloudSupported && (
+                            {!pilotDashboard && localOwned && cloudConnected && cloudSupported && (
                                 <PopoverMenuItem
                                     onSelect={() => void cloudRun(() => actions.cloudEnroll(box.id), `${box.email} is now warming in the pool`)}
                                     icon={<CloudIcon className="w-3 h-3" />}

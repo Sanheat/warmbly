@@ -8,6 +8,7 @@
 // before auto-closing. Errors surface inline so a failed start (e.g. a
 // template error) is readable instead of a toast that vanishes.
 
+import { pilotDashboard } from "@/lib/pilotDashboard";
 import React from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
@@ -322,7 +323,7 @@ export default function LaunchCampaignDialog({
                                                     <p>
                                                         This campaign has {listNames(missingChannelNames)} steps but no {listNames(missingChannelNames, "or")} account to run them.
                                                     </p>
-                                                    <p className="mt-0.5 text-[11.5px] text-rose-600/90">
+                                                    {!pilotDashboard && <p className="mt-0.5 text-[11.5px] text-rose-600/90">
                                                         Pick one in the{" "}
                                                         <Link to="/app/campaigns/$id/preferences" params={{ id: c.id }} hash="social" onClick={onClose} className="font-medium underline underline-offset-2">
                                                             campaign settings
@@ -337,7 +338,7 @@ export default function LaunchCampaignDialog({
                                                             connect {missingChannels.length === 1 ? `a ${missingChannelNames[0]} account` : "an account"}
                                                         </Link>{" "}
                                                         first.
-                                                    </p>
+                                                    </p>}
                                                 </div>
                                             </div>
                                         </div>

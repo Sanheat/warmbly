@@ -16,6 +16,7 @@
 //   - Notes     → CRM notes CRUD
 //   - Details   → identity / categories / campaigns / custom fields
 
+import { pilotDashboard } from "@/lib/pilotDashboard";
 import React from "react";
 import useBrowseState from "@/hooks/useBrowseState";
 import { contactTabSchema } from "@/lib/browse-contacts-campaigns";
@@ -111,7 +112,7 @@ function ContactEditPanel({
 
     const [storedTab, setTab] = useBrowseState<ContactSlideTab>(`contacts:${contact.id}:panel:tab`, "overview", contactTabSchema,
         initialTab ? { initialOverride: initialTab } : undefined);
-    const tab: ContactSlideTab = storedTab;
+    const tab: ContactSlideTab = pilotDashboard && storedTab === "research" ? "overview" : storedTab;
 
     const [firstName, setFirstName] = React.useState(contact.first_name);
     const [lastName, setLastName] = React.useState(contact.last_name);
@@ -443,12 +444,7 @@ function ContactHeader({
                 <CalendarPlusIcon className="w-3.5 h-3.5" />
                 <span className="hidden md:inline">Schedule call</span>
             </button>
-            <BookACallButton
-                email={contact.email}
-                name={displayName}
-                contactId={contact.id}
-                className="shrink-0"
-            />
+            {!pilotDashboard && <BookACallButton email={contact.email} name={displayName} contactId={contact.id} className="shrink-0" />}
             <button
                 type="button"
                 onClick={onClose}
@@ -481,7 +477,7 @@ function TabStrip({
 }) {
     return (
         <ScrollStrip activeKey={tab} className="shrink-0 border-b border-slate-200" innerClassName="px-3 gap-1">
-            {CONTACT_SLIDE_TABS.map((t) => {
+            {CONTACT_SLIDE_TABS.filter((t) => !pilotDashboard || t.id !== "research").map((t) => {
                 const isActive = tab === t.id;
                 return (
                     <button

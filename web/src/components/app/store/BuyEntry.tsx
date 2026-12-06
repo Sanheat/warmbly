@@ -8,6 +8,7 @@ import { storeSalesPaused, useStoreState } from "@/lib/api/hooks/app/store/useSt
 import useWorkspaceWritable from "@/hooks/useWorkspaceWritable";
 import { fmtMonthly } from "@/lib/buy/money";
 import { HOVER_LIFT, PRESS_SPRING } from "@/lib/buy/motion";
+import { pilotDashboard } from "@/lib/pilotDashboard";
 
 /** "Add account": a menu leading with buying when the store is on or still to be set up, the plain connect button otherwise. */
 export function AddAccountMenu({ onConnect }: { onConnect: () => void }) {
@@ -15,7 +16,7 @@ export function AddAccountMenu({ onConnect }: { onConnect: () => void }) {
     const store = useStoreState();
     const workspace = useWorkspaceWritable();
     // A managed workspace never sells (the store answers hidden); a paused one takes no new mailbox either.
-    if (store.kind === "hidden" || !workspace.writable) {
+    if (pilotDashboard || store.kind === "hidden" || !workspace.writable) {
         return (
             <TopbarAction writes onClick={onConnect} icon={<PlusIcon className="w-3 h-3" />}>
                 Add account
@@ -99,7 +100,7 @@ export function BuyMailboxesButton({ size = "md" }: { size?: "sm" | "md" }) {
     const reduced = useReducedMotion();
     // Locked and paused render nothing too: an empty Mailboxes page stays connect-first until the store sells.
     const store = useStoreState();
-    if (store.kind !== "on" || storeSalesPaused(store.status)) return null;
+    if (pilotDashboard || store.kind !== "on" || storeSalesPaused(store.status)) return null;
     const { status } = store;
     return (
         <motion.span whileHover={reduced ? undefined : HOVER_LIFT} whileTap={reduced ? undefined : { scale: 0.97 }} transition={PRESS_SPRING} className="inline-flex rounded-md">

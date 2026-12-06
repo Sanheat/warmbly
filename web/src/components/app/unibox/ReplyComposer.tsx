@@ -20,6 +20,7 @@
 // ⌘+Enter sends instantly. Each schedule preset calls /unibox/reply
 // with send_mode="scheduled" plus the concrete scheduled_at.
 
+import { pilotDashboard } from "@/lib/pilotDashboard";
 import React from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
@@ -798,7 +799,7 @@ export function ReplyComposer({ threadId, replyTo, mode, seed, onClose }: ReplyC
                 placeholder={
                     mode === "forward"
                         ? `Add a note (optional). ${shortcutLabel("mod+J")} for AI, ${shortcutLabel("mod+Enter")} to send.`
-                        : `Write your reply. ${shortcutLabel("mod+J")} for AI, ${shortcutLabel("mod+Enter")} to send.`
+                        : `Write your reply. ${pilotDashboard ? "" : `${shortcutLabel("mod+J")} for AI, `}${shortcutLabel("mod+Enter")} to send.`
                 }
                 onKeyDown={(e) => {
                     if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
@@ -831,7 +832,7 @@ export function ReplyComposer({ threadId, replyTo, mode, seed, onClose }: ReplyC
                 sparkle rides the current line (or ⌘J) and opens the write
                 menu at the cursor — ask AI to write, draft a full reply from
                 the thread, or continue the draft. */}
-            {html === null && (
+            {!pilotDashboard && html === null && (
             <>
             <TextareaAIEdit
                 textareaRef={bodyRef}
@@ -1049,7 +1050,7 @@ export function ReplyComposer({ threadId, replyTo, mode, seed, onClose }: ReplyC
 
                 <HtmlModeToggle state={bodyState} disabled={aiDraft.phase !== "idle"} />
 
-                {!restricted && (
+                {!pilotDashboard && !restricted && (
                     <InsertBookingLink
                         email={to[0]}
                         onInsert={(text) => setBodyValue((b) => capPlain(withText(b, text)))}

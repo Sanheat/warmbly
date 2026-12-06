@@ -2,6 +2,7 @@
 // workspace with a health dot from the overview. A client row enters that
 // workspace. Below md it is an off-canvas drawer, as in the workspace shell.
 
+import { isHiddenDashboardPath } from "@/lib/pilotDashboard";
 import React from "react";
 import { Link, useLocation } from "@tanstack/react-router";
 import { motion, useReducedMotion } from "framer-motion";
@@ -85,7 +86,7 @@ export function AgencyNav({ agency, open, onClose }: { agency: Agency; open: boo
     const canManage = agency.role === "owner" || agency.role === "admin";
     // Purchased infrastructure shows only while the instance sells it.
     const storeOn = useAgencyStoreEnabled(agency.id);
-    const items = ITEMS.filter((i) => !i.store || storeOn);
+    const items = ITEMS.filter((i) => !isHiddenDashboardPath(i.to) && (!i.store || storeOn));
 
     const entries = React.useMemo<ClientEntry[]>(() => {
         if (overview) {

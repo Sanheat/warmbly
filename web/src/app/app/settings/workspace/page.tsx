@@ -1,3 +1,4 @@
+import { pilotDashboard } from "@/lib/pilotDashboard";
 import React from "react";
 import { Link } from "@tanstack/react-router";
 import { useAppStore, type Organization as StoreOrganization } from "@/stores";
@@ -245,6 +246,7 @@ function WorkspaceSettings({ org: currentOrg }: { org: StoreOrganization | null 
                 />
             </Section>
 
+            {!pilotDashboard && <>
             <Section
                 eyebrow="AI voice profile"
                 description="Grounds every AI writing surface (Remie, reply drafts, research openers) so drafts sound like you and know what you sell. All optional."
@@ -325,6 +327,7 @@ function WorkspaceSettings({ org: currentOrg }: { org: StoreOrganization | null 
                 />
                 <RemieToolPolicies canManage={canManageSettings} />
             </Section>
+            </>}
 
             <AdvisorSettingsSection canManage={canManageSettings} />
 

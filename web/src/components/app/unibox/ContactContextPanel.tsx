@@ -7,6 +7,7 @@
 // mailbox the thread is on, so a reply turns into attributed pipeline without
 // leaving the inbox.
 
+import { pilotDashboard } from "@/lib/pilotDashboard";
 import React from "react";
 import toast from "react-hot-toast/headless";
 import {
@@ -244,7 +245,7 @@ export default function ContactContextPanel({
                                     <CalendarPlusIcon className="w-3 h-3" />
                                     Schedule call
                                 </button>
-                                <BookACallButton email={contact.email} name={name} contactId={contact.id} />
+                                {!pilotDashboard && <BookACallButton email={contact.email} name={name} contactId={contact.id} />}
                             </div>
                             {supp && (
                                 <div className="mt-2 rounded-md border border-red-200 bg-red-50/60 px-2 py-1.5 flex items-start gap-1.5">
@@ -263,7 +264,7 @@ export default function ContactContextPanel({
                             </div>
                         )}
                         {/* The linked Salesforce record, when the workspace syncs with Salesforce. */}
-                        <SalesforceContactCard contactId={contact.id} variant="compact" />
+                        {!pilotDashboard && <SalesforceContactCard contactId={contact.id} variant="compact" />}
 
                         {/* Campaigns, with pause / resume so a reply can hold follow-ups in place. */}
                         <CampaignsSection contactId={contact.id} contactName={name} fallback={campaigns} />

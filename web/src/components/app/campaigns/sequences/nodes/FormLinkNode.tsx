@@ -11,6 +11,7 @@
 // Click opens a floating-ui-anchored popover portaled to <body> (same pattern
 // as VariableNode) listing the org's published forms to swap the target.
 
+import { pilotDashboard } from "@/lib/pilotDashboard";
 import React from "react";
 import { createPortal } from "react-dom";
 import { Node as TiptapNode, mergeAttributes, nodeInputRule } from "@tiptap/core";
@@ -119,6 +120,10 @@ function FormLinkChip({ node, updateAttributes, deleteNode, selected }: NodeView
         gap: 6,
         maxHeight: true,
     });
+
+    if (pilotDashboard) {
+        return <NodeViewWrapper as="span" className="tpl-var-wrap"><span className="tpl-var" title={token}>{form?.name || publicId}</span></NodeViewWrapper>;
+    }
 
     return (
         <NodeViewWrapper as="span" className="tpl-var-wrap">

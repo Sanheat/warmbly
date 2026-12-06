@@ -5,6 +5,7 @@ import {
     createRoute,
     createRouter,
     lazyRouteComponent,
+    notFound,
     redirect,
     type AnyRoute,
     type AnyRouter,
@@ -25,6 +26,7 @@ import { currentPortal, mainSignInURL, resolvePortal, signsInOnMain } from "./li
 import { API_BASE_URL, APP_URL } from "./lib/information";
 import * as loaders from "./routeLoaders";
 import type { PageLoader } from "./routeLoaders";
+import { isHiddenDashboardPath } from "./lib/pilotDashboard";
 
 export interface RouterContext {
     queryClient: QueryClient;
@@ -308,7 +310,10 @@ const oauthAuthorize = createRoute({
 const appRoute = createRoute({
     getParentRoute: () => rootRoute,
     path: "app",
-    beforeLoad: ({ location }) => requireDashboardToken(location),
+    beforeLoad: ({ location }) => {
+        requireDashboardToken(location);
+        if (isHiddenDashboardPath(location.pathname)) throw notFound();
+    },
     // A loader, not beforeLoad, so the page's chunk downloads alongside it.
     loader: ({ context, location }) => bootDashboard(context.queryClient, location),
     pendingComponent: ShellSkeleton,

@@ -1,3 +1,4 @@
+import { pilotDashboard } from "@/lib/pilotDashboard";
 import React from "react";
 import { Link } from "@tanstack/react-router";
 import { AnimatePresence, motion } from "framer-motion";
@@ -132,7 +133,7 @@ export default function LeadEmailsPane({
     const step: LeadEmailStep | undefined = pinned
         ? steps.find((s) => s.step_id === pinned)
         : (steps.find((s) => s.step_id === stepId) ?? steps.find((s) => !s.sent) ?? steps[0]);
-    const canWrite = canAI && canEdit;
+    const canWrite = !pilotDashboard && canAI && canEdit;
     const pending = step && !step.sent ? (step.ai_blocks ?? []).filter((b) => !b.written) : [];
     const aiState = step ? ai[step.step_id] : undefined;
     const writing = aiState === "writing" || (!!step && pending.length > 0 && aiWriteRunning(campaignId, contactId, step.step_id));

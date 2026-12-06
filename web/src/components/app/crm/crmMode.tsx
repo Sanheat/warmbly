@@ -1,6 +1,7 @@
 // Shared provider-mode pieces for the CRM screens: the header chip that says
 // where the records live, the owner-mapping hint and the automation note.
 
+import { pilotDashboard } from "@/lib/pilotDashboard";
 import React from "react";
 import { Link } from "@tanstack/react-router";
 import { AlertTriangleIcon } from "lucide-react";
@@ -13,8 +14,8 @@ import { CrmBadge, CrmMark, CrmSyncedAt } from "./crmProviders";
 // link when the connection is broken. Renders nothing in native mode.
 export function CrmHeaderStatus({ syncedAt, className }: { syncedAt?: Date | string; className?: string }) {
     const { isExternal, crm, needsReconnect } = useCrmProvider();
-    const health = useCrmSyncHealth(isExternal && !syncedAt);
-    if (!isExternal) return null;
+    const health = useCrmSyncHealth(!pilotDashboard && isExternal && !syncedAt);
+    if (pilotDashboard || !isExternal) return null;
     if (needsReconnect) {
         return (
             <Link
@@ -42,6 +43,7 @@ export function CrmHeaderStatus({ syncedAt, className }: { syncedAt?: Date | str
 // members the CRM does not know.
 export function CrmOwnerMappingLink({ onNavigate, className }: { onNavigate?: () => void; className?: string }) {
     const { crm } = useCrmProvider();
+    if (pilotDashboard) return null;
     return (
         <Link
             to={crm.settingsPath}

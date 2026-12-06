@@ -10,6 +10,7 @@
 //     parent passes `current_campaign` and the topbar collapses to a
 //     section header so it nests cleanly under the campaign view.
 
+import { pilotDashboard } from "@/lib/pilotDashboard";
 import { useQueryClient } from "@tanstack/react-query";
 import React from "react";
 import { useNavigate } from "@tanstack/react-router";
@@ -910,7 +911,7 @@ export default function ContactsTable({
                     >
                         Import
                     </TopbarAction>
-                    {isExternal && (
+                    {!pilotDashboard && isExternal && (
                         <TopbarAction
                             variant="ghost"
                             icon={<CrmMark provider={crm.id} className="w-3 h-3" />}
@@ -919,13 +920,11 @@ export default function ContactsTable({
                             From {crm.name}
                         </TopbarAction>
                     )}
-                    <TopbarAction
-                        variant="ghost"
-                        icon={<SheetIcon className="w-3 h-3" />}
-                        onClick={() => setSyncOpen(true)}
-                    >
-                        Sheet sync
-                    </TopbarAction>
+                    {!pilotDashboard && (
+                        <TopbarAction variant="ghost" icon={<SheetIcon className="w-3 h-3" />} onClick={() => setSyncOpen(true)}>
+                            Sheet sync
+                        </TopbarAction>
+                    )}
                     <TopbarAction
                         variant="ghost"
                         icon={<DownloadIcon className="w-3 h-3" />}
@@ -1027,11 +1026,7 @@ export default function ContactsTable({
                     />
                 )}
                 <NewContactDialog open={newOpen} onClose={() => setNewOpen(false)} campaign={current_campaign} />
-                <SyncSourcesPanel
-                    open={syncOpen}
-                    onClose={() => setSyncOpen(false)}
-                    campaign={current_campaign}
-                />
+                {!pilotDashboard && <SyncSourcesPanel open={syncOpen} onClose={() => setSyncOpen(false)} campaign={current_campaign} />}
                 <ImportWizard
                     open={importOpen}
                     onClose={closeImport}
@@ -1040,7 +1035,7 @@ export default function ContactsTable({
                     initialStep={importStep}
                     onRoute={routeImport}
                 />
-                {isExternal && (
+                {!pilotDashboard && isExternal && (
                     <CrmImportDialog
                         open={crmImportOpen}
                         onClose={() => setCrmImportOpen(false)}
@@ -1109,7 +1104,7 @@ export default function ContactsTable({
                     >
                         Import
                     </TopbarAction>
-                    {isExternal && (
+                    {!pilotDashboard && isExternal && (
                         <TopbarAction
                             variant="ghost"
                             icon={<CrmMark provider={crm.id} className="w-3 h-3" />}
@@ -1118,13 +1113,11 @@ export default function ContactsTable({
                             Import from {crm.name}
                         </TopbarAction>
                     )}
-                    <TopbarAction
-                        variant="ghost"
-                        icon={<SheetIcon className="w-3 h-3" />}
-                        onClick={() => setSyncOpen(true)}
-                    >
-                        Sheet sync
-                    </TopbarAction>
+                    {!pilotDashboard && (
+                        <TopbarAction variant="ghost" icon={<SheetIcon className="w-3 h-3" />} onClick={() => setSyncOpen(true)}>
+                            Sheet sync
+                        </TopbarAction>
+                    )}
                     <TopbarAction
                         variant="ghost"
                         icon={<DownloadIcon className="w-3 h-3" />}
@@ -1145,7 +1138,7 @@ export default function ContactsTable({
                             <PopoverMenuItem onSelect={() => setImportOpen(true)}>
                                 Import
                             </PopoverMenuItem>
-                            {isExternal && (
+                            {!pilotDashboard && isExternal && (
                                 <PopoverMenuItem
                                     icon={<CrmMark provider={crm.id} className="w-3.5 h-3.5" />}
                                     onSelect={() => setCrmImportOpen(true)}
@@ -1153,9 +1146,9 @@ export default function ContactsTable({
                                     Import from {crm.name}
                                 </PopoverMenuItem>
                             )}
-                            <PopoverMenuItem onSelect={() => setSyncOpen(true)}>
-                                Sheet sync
-                            </PopoverMenuItem>
+                            {!pilotDashboard && (
+                                <PopoverMenuItem onSelect={() => setSyncOpen(true)}>Sheet sync</PopoverMenuItem>
+                            )}
                             <PopoverMenuItem onSelect={() => setExportOpen(true)}>
                                 Export
                             </PopoverMenuItem>
@@ -1294,7 +1287,7 @@ export default function ContactsTable({
                 initialStep={importStep}
                 onRoute={routeImport}
             />
-            {isExternal && (
+            {!pilotDashboard && isExternal && (
                 <CrmImportDialog
                     open={crmImportOpen}
                     onClose={() => setCrmImportOpen(false)}
@@ -1302,7 +1295,7 @@ export default function ContactsTable({
                     target={segment ? `Adding to ${segment.name}` : undefined}
                 />
             )}
-            <SyncSourcesPanel open={syncOpen} onClose={() => setSyncOpen(false)} segment={segment} />
+            {!pilotDashboard && <SyncSourcesPanel open={syncOpen} onClose={() => setSyncOpen(false)} segment={segment} />}
         </Page>
     );
 }
@@ -1994,7 +1987,7 @@ function SelectionBar({
                 <CheckIcon className="w-3 h-3" />
                 <span>{count.toLocaleString()} selected</span>
             </div>
-            {pushTargets.length > 0 && (
+            {!pilotDashboard && pushTargets.length > 0 && (
                 <PopoverMenu side="top" align="center">
                     <PopoverMenuTrigger asChild>
                         <button
@@ -2025,7 +2018,7 @@ function SelectionBar({
                     </PopoverMenuContent>
                 </PopoverMenu>
             )}
-            {apolloTargets.length > 0 && (
+            {!pilotDashboard && apolloTargets.length > 0 && (
                 <PopoverMenu side="top" align="center">
                     <PopoverMenuTrigger asChild>
                         <button
@@ -2081,7 +2074,7 @@ function SelectionBar({
                     <span className="hidden sm:inline">Remove from campaign</span>
                 </button>
             )}
-            <button
+            {!pilotDashboard && <button
                 type="button"
                 onClick={onResearch}
                 disabled={researching}
@@ -2089,7 +2082,7 @@ function SelectionBar({
             >
                 {researching ? <Loader2Icon className="w-3 h-3 animate-spin" /> : <SparklesIcon className="w-3 h-3" />}
                 <span className="hidden sm:inline">Research</span>
-            </button>
+            </button>}
             <PopoverMenu side="top" align="center">
                 <PopoverMenuTrigger asChild>
                     <button

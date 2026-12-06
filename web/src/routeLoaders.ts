@@ -258,7 +258,7 @@ export const campaignLoader = pageLoader((qc, { params }) => [!!params.id && qc.
 
 export const campaignOverviewLoader = pageLoader((qc, { params }) => {
     const id = params.id;
-    if (!id) return [];
+    if (!id || !can("VIEW_ANALYTICS")) return [];
     const today = utcToday();
     const asked = periodWindow(loadCampaignPeriod(), today);
     // All time charts from the campaign's creation day, which only the campaign knows.
@@ -302,7 +302,9 @@ function deliverabilityRange(): "7d" | "30d" | "90d" {
     }
 }
 
-export const deliverabilityLoader = pageLoader((qc) => [qc.prefetchQuery(deliverabilityQuery(deliverabilityRange()))]);
+export const deliverabilityLoader = pageLoader((qc) => [
+    can("VIEW_ANALYTICS") && qc.prefetchQuery(deliverabilityQuery(deliverabilityRange())),
+]);
 
 export const placementLoader = pageLoader((qc, { search }) => {
     const tab = search.tab;

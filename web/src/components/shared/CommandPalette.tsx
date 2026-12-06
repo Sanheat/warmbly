@@ -27,6 +27,7 @@ import {
 import { useAppStore } from '@/stores'
 import { THEME_OPTIONS } from '@/components/app/theme/themeOptions'
 import usePartnerManaged from '@/hooks/usePartnerManaged'
+import { pilotDashboard } from '@/lib/pilotDashboard'
 
 interface CommandItem {
   icon: React.ComponentType<{ className?: string }>
@@ -61,9 +62,9 @@ export function CommandPalette() {
     { icon: FileTextIcon, label: 'Templates', shortcut: 'g l', onSelect: () => navigate({ to: '/app/templates' }) },
     { icon: KeyIcon, label: 'API Keys', shortcut: 'g k', onSelect: () => navigate({ to: '/app/api-keys' }) },
     { icon: SettingsIcon, label: 'Settings', shortcut: 'g s', onSelect: () => navigate({ to: '/app/settings' }) },
-    { icon: CreditCardIcon, label: 'Billing', onSelect: () => navigate({ to: '/app/settings/billing/{-$tab}', params: { tab: undefined } }) },
+    ...(pilotDashboard ? [] : [{ icon: CreditCardIcon, label: 'Billing', onSelect: () => navigate({ to: '/app/settings/billing/{-$tab}', params: { tab: undefined } }) }]),
     // A managed workspace's reseller bills it; there is nothing to add money to.
-    ...(managed ? [] : [{ icon: WalletIcon, label: 'Add money', onSelect: () => navigate({ to: '/app/settings/billing/{-$tab}', params: { tab: 'balance' } }) }]),
+    ...(managed || pilotDashboard ? [] : [{ icon: WalletIcon, label: 'Add money', onSelect: () => navigate({ to: '/app/settings/billing/{-$tab}', params: { tab: 'balance' } }) }]),
   ]
 
   return (

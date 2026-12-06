@@ -17,6 +17,7 @@
 // as markup shows the markup, instead of the gutted version the schema would
 // have made of it and then saved on the next keystroke (issue #393).
 
+import { pilotDashboard } from "@/lib/pilotDashboard";
 import React from "react";
 import { createPortal } from "react-dom";
 import { useEditor, EditorContent, type Editor } from "@tiptap/react";
@@ -402,9 +403,9 @@ export default function RichTextEditor({
                     {/* Select a button → its text, link, colour, size and shape. */}
                     <ButtonBubble editor={editor} />
                     {/* Select text → floating "Edit with AI" pill over the selection. */}
-                    <RichTextAIEdit editor={editor} />
+                    {!pilotDashboard && <RichTextAIEdit editor={editor} />}
                     {/* Collapsed caret → sparkle companion + ⌘J to write with AI. */}
-                    <RichTextAICaret editor={editor} />
+                    {!pilotDashboard && <RichTextAICaret editor={editor} />}
                     {/* Type `{{` → variable type-ahead at the caret. */}
                     <EditorSuggest editor={editor} variables={variables} links={links} />
                 </>
@@ -596,7 +597,7 @@ function Toolbar({
                 variables={variables}
                 links={links}
             />
-            <button
+            {!pilotDashboard && <button
                 type="button"
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => editor.chain().focus().insertAIVariable().run()}
@@ -605,7 +606,7 @@ function Toolbar({
             >
                 <SparklesIcon className="w-3.5 h-3.5" />
                 <span className="text-[11.5px] font-medium">AI</span>
-            </button>
+            </button>}
             <Btn
                 onClick={() => editor.chain().focus().insertConditional().run()}
                 title="Insert a condition — show text only when a field matches"
@@ -618,7 +619,7 @@ function Toolbar({
             >
                 <ShuffleIcon className="w-3.5 h-3.5" />
             </Btn>
-            <FormMenu onPick={(publicId) => editor.chain().focus().insertFormLink(publicId).run()} />
+            {!pilotDashboard && <FormMenu onPick={(publicId) => editor.chain().focus().insertFormLink(publicId).run()} />}
 
             {onToggleSource && (
                 <div className="ml-auto">

@@ -3,6 +3,7 @@
 // tracking host every mailbox uses; Redirect sends the root to the company
 // website, through the vendor when it can. All read the list query, so a
 // teammate's change lands live.
+import { pilotDashboard } from "@/lib/pilotDashboard";
 import React from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import toast from "react-hot-toast/headless";
@@ -227,7 +228,7 @@ function Detail({
                 </div>
 
                 <div className="shrink-0 px-3 flex items-center gap-1 border-b border-slate-200 overflow-x-auto overflow-y-hidden no-scrollbar">
-                    {TABS.map((t) => {
+                    {TABS.filter((t) => !pilotDashboard || t.key !== "tracking").map((t) => {
                         const active = tab === t.key;
                         return (
                             <button
@@ -265,7 +266,7 @@ function Detail({
                             transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
                         >
                             {tab === "overview" && <OverviewTab domain={domain} goTo={goTo} />}
-                            {tab === "tracking" && <TrackingTab domain={domain} draft={hostDraft} setDraft={setHostDraft} />}
+                            {!pilotDashboard && tab === "tracking" && <TrackingTab domain={domain} draft={hostDraft} setDraft={setHostDraft} />}
                             {tab === "redirect" && (
                                 <RedirectTab
                                     domain={domain}
@@ -347,7 +348,7 @@ function OverviewTab({ domain, goTo }: { domain: SendingDomain; goTo: (t: Domain
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                <GlanceCard
+                {!pilotDashboard && <GlanceCard
                     icon={MousePointerClickIcon}
                     title="Tracking domain"
                     tone={tracking.tone}
@@ -355,7 +356,7 @@ function OverviewTab({ domain, goTo }: { domain: SendingDomain; goTo: (t: Domain
                     hint={tracking.title}
                     action={trackingState(domain) === "live" ? "Manage" : "Set up"}
                     onClick={() => goTo("tracking")}
-                />
+                />}
                 <GlanceCard
                     icon={GlobeIcon}
                     title="Website redirect"
@@ -367,7 +368,7 @@ function OverviewTab({ domain, goTo }: { domain: SendingDomain; goTo: (t: Domain
                 />
             </div>
 
-            <VendorCard domain={domain} goTo={goTo} />
+            {!pilotDashboard && <VendorCard domain={domain} goTo={goTo} />}
 
             <div className="space-y-2">
                 <Eyebrow>Mail {hosts.length === 1 ? "host" : "hosts"}</Eyebrow>
@@ -760,7 +761,7 @@ function RedirectTab({
     setFwdDraft: (v: string | null) => void;
 }) {
     const v = domain.vendor_domain ?? null;
-    const canVendor = !!v?.can_forward;
+    const canVendor = !pilotDashboard && !!v?.can_forward;
     // The vendor's forwarding is the easy path, unless DNS records are already in use.
     const [mode, setMode] = React.useState<"vendor" | "dns">(canVendor && !redirect ? "vendor" : "dns");
     const shown = canVendor ? mode : "dns";

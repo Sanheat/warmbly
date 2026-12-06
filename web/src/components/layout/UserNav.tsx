@@ -1,3 +1,4 @@
+import { pilotDashboard } from "@/lib/pilotDashboard";
 import { DashboardImage } from "@/components/ui/dashboard-image";
 
 // User menu — bottom of the sidebar.
@@ -122,7 +123,7 @@ export function UserNav({ collapsed = false }: { collapsed?: boolean }) {
                 >
                     Settings
                 </PopoverMenuItem>
-                {!onPortal && (
+                {!pilotDashboard && !onPortal && (
                     <PopoverMenuItem
                         onSelect={() => setProductTourOpen(true)}
                         icon={<CompassIcon className="w-3 h-3" />}

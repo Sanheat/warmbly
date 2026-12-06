@@ -1,3 +1,4 @@
+import { pilotDashboard } from "@/lib/pilotDashboard";
 import React from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { writeLeadAIOnce } from "@/lib/api/hooks/app/campaigns/useCampaignReview";
@@ -27,7 +28,7 @@ export function usePreviewLeadAI({
     onWritten: () => void;
 }) {
     const qc = useQueryClient();
-    const canAI = usePermission("USE_AI");
+    const canAI = usePermission("USE_AI") && !pilotDashboard;
     const canEdit = usePermission("MANAGE_CAMPAIGNS");
     const canWrite = canAI && canEdit;
     const [state, setState] = React.useState<PreviewAIState | undefined>();

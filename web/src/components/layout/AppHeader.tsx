@@ -11,6 +11,7 @@
 // This component is purely the row. Layout (where it sits) is decided by
 // AppShell, not here.
 
+import { pilotDashboard } from "@/lib/pilotDashboard";
 import { useRef } from "react";
 import { Link } from "@tanstack/react-router";
 import { ArrowLeftIcon, ChevronRight, Menu, Search } from "lucide-react";
@@ -150,16 +151,16 @@ export function AppHeader({ onMenu }: { onMenu?: () => void }) {
                     is exactly where someone dismisses it fastest. */}
                 {!clientBrand && <BetaPill />}
                 <div className="hidden sm:flex items-center gap-2">
-                    {!clientBrand && <div className="hidden lg:contents"><PlanPill /></div>}
+                    {!pilotDashboard && !clientBrand && <div className="hidden lg:contents"><PlanPill /></div>}
                     {!clientBrand && <VersionPill />}
-                    {!restricted && !clientBrand && !managed && <div className="hidden lg:contents"><BalanceMeter /></div>}
+                    {!pilotDashboard && !restricted && !clientBrand && !managed && <div className="hidden lg:contents"><BalanceMeter /></div>}
                     <div className="hidden lg:block h-4 w-px bg-slate-200/80" />
                 </div>
                 <OutboxIndicator />
                 <PresenceAvatars />
                 <ConnectionIndicator />
                 <NotificationBell />
-                <AssistantButton />
+                {!pilotDashboard && <AssistantButton />}
                 <button
                     type="button"
                     aria-label="Search"

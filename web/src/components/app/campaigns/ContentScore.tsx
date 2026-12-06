@@ -13,6 +13,7 @@
 // previous AI score so an edit can be measured against it. Neither pass ever
 // blocks saving or sending.
 
+import { pilotDashboard } from "@/lib/pilotDashboard";
 import * as React from "react";
 import {
     AlertCircleIcon,
@@ -293,7 +294,7 @@ export default function ContentScore({
     // then stays out of the way instead of offering something that cannot run.
     const [aiUnavailable, setAiUnavailable] = React.useState(false);
 
-    const canAI = usePermission("USE_AI");
+    const canAI = usePermission("USE_AI") && !pilotDashboard;
     const metered = useAiMetered();
     const analyzeMut = useAnalyzeTemplate();
 

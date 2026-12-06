@@ -3,6 +3,7 @@
 // effective limit going up on the org; rejection surfaces with the
 // admin's notes attached to the row.
 
+import { pilotDashboard } from "@/lib/pilotDashboard";
 import { useMemo, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import toast from "react-hot-toast/headless";
@@ -193,11 +194,11 @@ export default function LimitsSettingsPage() {
                 {!sends && (
                     <p className="mb-3 rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-[12px] text-slate-600">
                         This workspace warms mailboxes and does not send, so sending, contact, campaign and seat limits do
-                        not apply yet. They come with a{" "}
+                        not apply yet.{!pilotDashboard && <> They come with a{" "}
                         <Link to="/app/settings/billing/{-$tab}" params={{ tab: undefined }} className="font-medium underline hover:text-slate-900">
                             plan that sends
                         </Link>
-                        .
+                        .</>}
                     </p>
                 )}
                 {limitsQuery.isPending ? (

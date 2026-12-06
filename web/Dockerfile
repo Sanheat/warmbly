@@ -11,14 +11,11 @@ RUN corepack enable && corepack prepare pnpm@11.9.0 --activate
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 RUN pnpm install --frozen-lockfile
 COPY . .
-# The build identity, the same VERSION/COMMIT the Go images take. This is the
-# one VITE_* that must be baked: it tags every error event with the build, and
-# it has to match the release the source maps were uploaded under, which a
-# container variable set after the bundle was built could not. Every other
-# setting comes from the runtime config below, so one image still serves any
-# deployment.
+# Bake the release identity so error events match the source maps for this build.
+# The full-dashboard override is also a build setting. Deployment URLs remain runtime config.
 ARG VERSION=""
 ARG COMMIT=""
+ARG VITE_WARMBLY_FULL_DASHBOARD=""
 # Source-map upload is optional and off unless CI passes a whole backend's
 # worth of credentials. A fork or a self-host build sets none of them, needs no
 # account anywhere, and ships no source maps.

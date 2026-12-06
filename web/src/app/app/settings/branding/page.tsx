@@ -1,6 +1,7 @@
 // Settings > Branding — the workspace's own brand on every page its clients
 // see, the domain those pages live on, and embed code for a website.
 
+import { pilotDashboard } from "@/lib/pilotDashboard";
 import { useConfirm } from "@/hooks/context/confirm";
 import { useWriteGuard } from "@/hooks/usePermission";
 import { useAppStore } from "@/stores";
@@ -90,7 +91,7 @@ function BrandingSettings() {
                 }}
             />
 
-            <Section
+            {!pilotDashboard && <Section
                 eyebrow="Domain"
                 description={
                     data?.portal_source === "agency"
@@ -99,7 +100,7 @@ function BrandingSettings() {
                 }
             >
                 <FormsDomainCard />
-            </Section>
+            </Section>}
 
             <Section
                 eyebrow="Embed on your website"

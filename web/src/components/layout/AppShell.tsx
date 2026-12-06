@@ -15,6 +15,7 @@
 // where it meets the chrome's inner corner. Reads as one continuous
 // frame around a clean work surface.
 
+import { pilotDashboard } from "@/lib/pilotDashboard";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { Outlet, useLocation } from "@tanstack/react-router";
 import SubscriptionGate from "./SubscriptionGate";
@@ -124,8 +125,8 @@ export function AppShell() {
                 <ShortcutsModal />
                 <CommandPalette />
                 {/* Right-side AI assistant, persistent across routes. */}
-                <AgentPanel />
-                <ProductTourHost />
+                {!pilotDashboard && <AgentPanel />}
+                {!pilotDashboard && <ProductTourHost />}
             </Suspense>
         </div>
     );

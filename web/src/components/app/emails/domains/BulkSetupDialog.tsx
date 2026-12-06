@@ -1,6 +1,7 @@
 // One tracking subdomain and one redirect website for many sending domains at
 // once. Each domain takes the easiest path: its inbox vendor writes the record
 // or forwards the root when it can, otherwise the DNS to add is listed after.
+import { pilotDashboard } from "@/lib/pilotDashboard";
 import React from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import toast from "react-hot-toast/headless";
@@ -85,7 +86,7 @@ function Dialog({
         const own = each[d.domain];
         const keep = trackingState(d) === "live" && !replace;
         return {
-            track: own?.track ?? (trackOn && !keep),
+            track: !pilotDashboard && (own?.track ?? (trackOn && !keep)),
             host: (own?.host ?? (keep ? (d.tracking_domains[0]?.host ?? "") : `${base}.${d.domain}`)).trim().toLowerCase(),
             redirect: own?.redirect ?? redirectOn,
             url: own?.url ?? url,
@@ -137,7 +138,7 @@ function Dialog({
         const verifiedHost = trackingState(d) === "live" && e.host === d.tracking_domains[0]?.host;
         return {
             domain: d.domain,
-            canTrack: true,
+            canTrack: !pilotDashboard,
             track: e.track,
             host: e.host,
             redirect: e.redirect,
@@ -299,7 +300,7 @@ function Dialog({
                 <div className="px-4 py-4 flex-1 min-h-0 overflow-y-auto">
                     {phase === "form" ? (
                         <div className="space-y-4">
-                            <Section
+                            {!pilotDashboard && <Section
                                 on={trackOn}
                                 onToggle={setTrackOn}
                                 title="Own tracking domain"
@@ -334,7 +335,7 @@ function Dialog({
                                         selfText="need a CNAME you add; links switch over by themselves once it resolves"
                                     />
                                 )}
-                            </Section>
+                            </Section>}
 
                             <Section
                                 on={redirectOn}

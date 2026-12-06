@@ -44,6 +44,7 @@ import useFeatureAccess from "@/hooks/useFeatureAccess";
 import useAuthConfig from "@/lib/api/hooks/auth/useAuthConfig";
 import { useCloudLinkStatus, usePoolLinkInstances } from "@/lib/api/hooks/app/cloudlink/useCloudLink";
 import { useMailboxOAuthApps } from "@/lib/api/hooks/app/emails/useMailboxOAuthApps";
+import { isHiddenDashboardPath, pilotDashboard } from "@/lib/pilotDashboard";
 
 interface SectionDef {
     path: string;
@@ -131,11 +132,11 @@ function SettingsLayoutInner() {
     const canManageSettings = usePermission("MANAGE_SETTINGS");
     const canManageEmails = usePermission("MANAGE_EMAILS");
     // Off the Partnership plan, Mailbox sign-in stays listed while the workspace keeps an app it saved.
-    const oauthApps = useMailboxOAuthApps(canManageEmails && !access.partnership);
+    const oauthApps = useMailboxOAuthApps(!pilotDashboard && canManageEmails && !access.partnership);
     const keepsOAuthApps = (oauthApps.data?.data.length ?? 0) > 0;
     // Warmbly Cloud only shows where a link exists: an instance linked to it, or a hosted workspace with linked instances.
-    const cloudStatus = useCloudLinkStatus(selfHosted === true && canManageSettings);
-    const linkedInstances = usePoolLinkInstances(hosted && canManageSettings);
+    const cloudStatus = useCloudLinkStatus(!pilotDashboard && selfHosted === true && canManageSettings);
+    const linkedInstances = usePoolLinkInstances(!pilotDashboard && hosted && canManageSettings);
     const hasCloudLink = hosted
         ? (linkedInstances.data?.data ?? []).some((i) => !i.revoked_at)
         : !!(cloudStatus.data?.connected || cloudStatus.data?.legacy_connected);
@@ -203,6 +204,7 @@ function SettingsLayoutInner() {
         items: g.items
             .filter(
                 (s) =>
+                    !isHiddenDashboardPath(`/app/settings/${s.path}`) &&
                     (!restricted || s.scoped) &&
                     (!s.ownerOnly || access.isOwner) &&
                     (!s.billingOnly || access.billing) &&

@@ -20,6 +20,7 @@ import { useConfirm } from "@/hooks/context/confirm";
 import { useUserProfile } from "@/hooks/context/user";
 import useDebouncedValue from "@/hooks/useDebouncedValue";
 import { setAddEmailIntent } from "@/lib/addEmailIntent";
+import { pilotDashboard } from "@/lib/pilotDashboard";
 import { useCurrentAgency } from "@/lib/api/hooks/app/agency/useAgency";
 import { useAgencyOverview, useOpenClient } from "@/lib/api/hooks/app/agency/useAgencyHome";
 import {
@@ -191,7 +192,7 @@ function AgencyMailboxes() {
     const { agency } = useCurrentAgency();
     const agencyId = agency?.id ?? "";
     const overview = useAgencyOverview(agency?.id);
-    const vendors = useAgencyVendors(agency?.id);
+    const vendors = useAgencyVendors(pilotDashboard ? undefined : agency?.id);
     const user = useUserProfile();
     const confirm = useConfirm();
     const { open, pending } = useOpenClient();
@@ -243,6 +244,7 @@ function AgencyMailboxes() {
 
     // Every way in ends inside the client's own workspace, where the mailboxes live.
     const choose = async (c: AddMailboxesChoice) => {
+        if (pilotDashboard && c.how === "vendor") return;
         if (c.how === "link") {
             if (await open(c.orgId, () => undefined)) {
                 setAdding(null);
@@ -286,7 +288,7 @@ function AgencyMailboxes() {
 
     return (
         <PageBody>
-            <VendorAccounts
+            {!pilotDashboard && <VendorAccounts
                 accounts={accounts}
                 canAdd={canAdd}
                 known={!!overview.data}
@@ -297,7 +299,7 @@ function AgencyMailboxes() {
                 onAdd={(a) => setAdding({ accountId: a.id })}
                 onUpdate={(a) => setVendorDialog({ account: a })}
                 onRemove={askRemove}
-            />
+            />}
 
             {overview.isError && !overview.data && (
                 <LoadFailed what="your clients" error={overview.error} onRetry={() => void overview.refetch()} />
@@ -352,7 +354,9 @@ function AgencyMailboxes() {
                             ? "You cannot list the mailboxes of the clients shown here. Your access in a client's workspace decides what this page shows."
                             : filtered
                               ? "Nothing matches these filters."
-                              : "Add mailboxes for a client yourself, from a vendor account or a file, or send the client a link to connect its own."
+                              : pilotDashboard
+                                ? "Connect mailboxes for a client, import them from a file, or send the client a link."
+                                : "Add mailboxes for a client yourself, from a vendor account or a file, or send the client a link to connect its own."
                     }
                     cta={!filtered && canAdd ? <TopbarAction onClick={() => setAdding({})}>Add mailboxes</TopbarAction> : undefined}
                 />
@@ -440,13 +444,13 @@ function AgencyMailboxes() {
                 busy={busy}
                 onChoose={(c) => void choose(c)}
             />
-            <VendorAccountDialog
+            {!pilotDashboard && <VendorAccountDialog
                 open={!!vendorDialog}
                 onClose={() => setVendorDialog(null)}
                 agencyId={agencyId}
                 catalog={vendors.data?.catalog ?? []}
                 account={vendorDialog?.account}
-            />
+            />}
             <ConnectLinksDialog open={linkOpen} onClose={() => setLinkOpen(false)} />
         </PageBody>
     );

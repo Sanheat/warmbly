@@ -94,6 +94,7 @@ import { CopyValue } from "@/components/app/emails/import/parts";
 import { Checkbox } from "@/components/ui/checkbox";
 
 import HelpLink from "@/components/shared/HelpLink";
+import { pilotDashboard } from "@/lib/pilotDashboard";
 type View =
     | "pick"
     | "google"
@@ -186,10 +187,10 @@ export default function AddEmailModal() {
         onNotConfigured: setNotConfigured,
         onPersonalGmail: () => navigate("gmail_app_password"),
     });
-    const grantConfig = useGrantConfig(user.addEmail);
+    const grantConfig = useGrantConfig(!pilotDashboard && user.addEmail);
     const oauthBusy = oauth.busy;
     const viaCloud = oauth.viaCloud;
-    const gmailOAuth = oauth.gmailAvailable;
+    const gmailOAuth = !pilotDashboard && oauth.gmailAvailable;
     const resetOAuth = oauth.reset;
 
     // Reset when the modal closes; a caller that knows what the person came to do opens it there.
@@ -207,7 +208,7 @@ export default function AddEmailModal() {
             return;
         }
         const intent = takeAddEmailIntent();
-        if (intent) {
+        if (intent && (!pilotDashboard || intent.view !== "vendor")) {
             setVendorStart(intent.vendorConnectionId);
             setView(intent.view);
         }
@@ -641,14 +642,14 @@ function PickProvider({
     busy: boolean;
 }) {
     // Asked now so the Google and Microsoft choosers open with their methods known.
-    useGrantConfig(open);
-    const vendorCatalog = useVendorCatalog(open);
+    useGrantConfig(!pilotDashboard && open);
+    const vendorCatalog = useVendorCatalog(!pilotDashboard && open);
     // A backend without the vendor service answers 404; anything else still offers the route.
-    const vendorsOff = (vendorCatalog.error as AppError | null)?.status === 404;
+    const vendorsOff = pilotDashboard || (vendorCatalog.error as AppError | null)?.status === 404;
 
     const rows: Array<{ key: View; icon: React.ReactNode; title: string; sub: string }> = [
         { key: "google", icon: <Google className="w-5 h-5" />, title: "Google", sub: "Gmail and Google Workspace" },
-        { key: "microsoft", icon: <Outlook className="w-5 h-5" />, title: "Microsoft", sub: "Outlook and Microsoft 365" },
+        ...(!pilotDashboard ? [{ key: "microsoft" as const, icon: <Outlook className="w-5 h-5" />, title: "Microsoft", sub: "Outlook and Microsoft 365" }] : []),
         {
             key: "smtp_imap",
             icon: <Logo className="w-4 h-5 text-slate-700" />,
@@ -674,7 +675,7 @@ function PickProvider({
     ];
     return (
         <div className="divide-y divide-slate-200/60">
-            {viaCloud && <CloudMailboxPicker initialSearch={cloudAddress} />}
+            {!pilotDashboard && viaCloud && <CloudMailboxPicker initialSearch={cloudAddress} />}
             {rows.map((r, i) => (
                 <motion.button
                     key={r.key}
@@ -729,13 +730,13 @@ function MethodChooser({
     gmailOAuth: boolean;
     open: boolean;
 }) {
-    const grantConfig = useGrantConfig(open);
+    const grantConfig = useGrantConfig(!pilotDashboard && open);
     // Every other grant is reached from View the grant in its mailboxes' drawers.
-    const orphanedGoogleGrant = (useGrants(open && provider === "google").data?.data ?? []).some((g) => g.provider === "google" && g.mailboxes === 0);
+    const orphanedGoogleGrant = (useGrants(!pilotDashboard && open && provider === "google").data?.data ?? []).some((g) => g.provider === "google" && g.mailboxes === 0);
     const busy = useMailboxSourceBusy();
     const methods: Method[] = [];
     if (provider === "google") {
-        if (gmailOAuth) {
+        if (!pilotDashboard && gmailOAuth) {
             methods.push({
                 view: "gmail",
                 icon: <ProviderLogo id="google" size="md" framed={false} />,
@@ -748,7 +749,7 @@ function MethodChooser({
             });
         }
         // New delegation grants are retired; one left without a mailbox has no drawer to open it from.
-        if (grantConfig.data?.google_enabled && orphanedGoogleGrant) {
+        if (!pilotDashboard && grantConfig.data?.google_enabled && orphanedGoogleGrant) {
             methods.push({
                 view: "grant_google",
                 icon: <Building2Icon className="w-4 h-4 text-slate-700" />,
@@ -789,13 +790,13 @@ function MethodChooser({
 
     return (
         <div className="p-4 space-y-2">
-            {viaCloud && <CloudMailboxPicker provider={provider === "google" ? "gmail" : "outlook"} />}
+            {!pilotDashboard && viaCloud && <CloudMailboxPicker provider={provider === "google" ? "gmail" : "outlook"} />}
             <div className="flex items-center gap-2.5 pb-1">
                 <ProviderLogo id={provider} size="lg" />
                 <div className="min-w-0">
                     <p className="text-[13px] font-medium text-slate-900">How should Warmbly connect?</p>
                     <p className="text-[11.5px] text-slate-500">
-                        {provider === "google" ? (gmailOAuth ? "Workspace mailboxes sign in with Google. Personal Gmail uses an app password." : "Personal @gmail.com? Use an app password.") : "Personal @outlook.com or @hotmail.com? Sign in one mailbox."}
+                        {pilotDashboard ? "Use an app password for Gmail or Google Workspace." : provider === "google" ? (gmailOAuth ? "Workspace mailboxes sign in with Google. Personal Gmail uses an app password." : "Personal @gmail.com? Use an app password.") : "Personal @outlook.com or @hotmail.com? Sign in one mailbox."}
                     </p>
                 </div>
             </div>

@@ -3,6 +3,7 @@
 // observations they were scored from. Absence of engagement is never listed,
 // because it is not evidence of anything.
 
+import { pilotDashboard } from "@/lib/pilotDashboard";
 import { AnimatePresence, motion } from "framer-motion";
 import { Link } from "@tanstack/react-router";
 import toast from "react-hot-toast/headless";
@@ -195,9 +196,9 @@ export default function VerificationCard({
                                 <AlertTriangleIcon className="w-3 h-3 mt-0.5 shrink-0" />
                                 <span className="leading-snug">
                                     {overview.provider_error}{" "}
-                                    <Link to="/app/integrations" className="underline underline-offset-2 hover:text-amber-900">
+                                    {!pilotDashboard && <Link to="/app/integrations" className="underline underline-offset-2 hover:text-amber-900">
                                         Integrations
-                                    </Link>
+                                    </Link>}
                                 </span>
                             </div>
                         )}

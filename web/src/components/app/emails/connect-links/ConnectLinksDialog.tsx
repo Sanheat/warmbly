@@ -24,6 +24,7 @@ import {
 import type { AppError } from "@/lib/api/client/normalizeError";
 import buildError from "@/lib/helper/buildError";
 import timeAgo from "@/lib/helper/timeAgo";
+import { pilotDashboard } from "@/lib/pilotDashboard";
 import { cn } from "@/lib/utils";
 
 type Tab = "new" | "links";
@@ -52,13 +53,17 @@ interface Draft {
     warmup: boolean;
 }
 
+const DEFAULT_PROVIDERS: ConnectLinkProvider[] = pilotDashboard
+    ? ["smtp_imap"]
+    : CONNECT_LINK_PROVIDERS.map(({ id }) => id);
+
 const emptyDraft = (): Draft => ({
     label: "",
-    providers: ["gmail", "outlook", "smtp_imap", "vendor"],
+    providers: [...DEFAULT_PROVIDERS],
     max: 5,
     expiry: "7",
     tags: [],
-    warmup: true,
+    warmup: !pilotDashboard,
 });
 
 const isDirty = (d: Draft) => JSON.stringify(d) !== JSON.stringify(emptyDraft());
@@ -101,12 +106,13 @@ export default function ConnectLinksDialog({ open, onClose }: { open: boolean; o
         return () => document.removeEventListener("keydown", onKey);
     }, [open, requestClose]);
 
+    const providers = pilotDashboard ? DEFAULT_PROVIDERS : draft.providers;
     const submit = async () => {
         try {
             const out = await create.mutateAsync({
                 body: {
                     label: draft.label.trim(),
-                    providers: draft.providers,
+                    providers,
                     max_mailboxes: draft.max,
                     expires_in_days: Number(draft.expiry),
                     tag_ids: draft.tags,
@@ -121,7 +127,7 @@ export default function ConnectLinksDialog({ open, onClose }: { open: boolean; o
     };
 
     const activeCount = (links.data?.data ?? []).filter((l) => l.status === "active").length;
-    const blocker = draft.providers.length === 0 ? "Choose at least one way for the client to connect." : null;
+    const blocker = providers.length === 0 ? "Choose at least one way for the client to connect." : null;
 
     return createPortal(
         <AnimatePresence>
@@ -236,8 +242,9 @@ function NewLinkForm({ draft, setDraft }: { draft: Draft; setDraft: React.Dispat
     return (
         <div className="px-4 py-4 flex flex-col gap-4">
             <p className="text-[12.5px] text-slate-600 leading-relaxed">
-                Send this link to a client. They connect their own mailboxes by signing in with Google or Microsoft, or with their server
-                details, and each mailbox lands in this workspace. Nobody shares a password with you.
+                {pilotDashboard
+                    ? "The client enters their mail server details to connect their mailboxes to this workspace."
+                    : "Send this link to a client. They connect their own mailboxes by signing in with Google or Microsoft, or with their server details, and each mailbox lands in this workspace. Nobody shares a password with you."}
             </p>
             <div className="flex flex-col gap-1.5">
                 <Label>Label</Label>
@@ -245,16 +252,20 @@ function NewLinkForm({ draft, setDraft }: { draft: Draft; setDraft: React.Dispat
                 <span className="text-[11px] text-slate-400">Only your team sees this.</span>
             </div>
             <div className="flex flex-col gap-1.5">
-                <Label>Ways to connect</Label>
-                <div className="flex flex-wrap gap-x-4 gap-y-2">
-                    {CONNECT_LINK_PROVIDERS.map((p) => (
-                        <label key={p.id} className="inline-flex items-center gap-2 text-[12.5px] text-slate-700 cursor-pointer">
-                            <Checkbox tone="slate" checked={draft.providers.includes(p.id)} onChange={() => toggleProvider(p.id)} />
-                            {p.label}
-                        </label>
-                    ))}
-                </div>
-                {draft.providers.includes("vendor") && (
+                <Label>{pilotDashboard ? "Connection method" : "Ways to connect"}</Label>
+                {pilotDashboard ? (
+                    <span className="text-[12.5px] text-slate-700">IMAP / SMTP</span>
+                ) : (
+                    <div className="flex flex-wrap gap-x-4 gap-y-2">
+                        {CONNECT_LINK_PROVIDERS.map((p) => (
+                            <label key={p.id} className="inline-flex items-center gap-2 text-[12.5px] text-slate-700 cursor-pointer">
+                                <Checkbox tone="slate" checked={draft.providers.includes(p.id)} onChange={() => toggleProvider(p.id)} />
+                                {p.label}
+                            </label>
+                        ))}
+                    </div>
+                )}
+                {!pilotDashboard && draft.providers.includes("vendor") && (
                     <span className="text-[11px] leading-snug text-slate-400">
                         With a vendor account, the client pastes the API key of Zapmail, InboxKit or another vendor and picks its mailboxes, many at
                         once. The key is kept here as one of this workspace's vendor accounts.
