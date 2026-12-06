@@ -1,10 +1,13 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import type { ComponentProps, ReactNode } from "react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { UserContext } from "@/hooks/context/user";
 import { useAppStore } from "@/stores/useAppStore";
 import { BROWSE_STORAGE_PREFIX } from "@/lib/browseState";
 import DeliverabilityPage from "./page";
+
+vi.hoisted(() => vi.stubEnv("VITE_WARMBLY_FULL_DASHBOARD", "false"));
+afterAll(() => vi.unstubAllEnvs());
 
 vi.mock("@/lib/api/hooks/app/analytics/useDeliverability", () => ({ default: () => ({ data: undefined, isPending: true, refetch: vi.fn() }) }));
 vi.mock("@/components/app/placement/WarmupPlacementSection", () => ({ default: () => null }));
@@ -25,13 +28,14 @@ describe("deliverability legacy browse preferences", () => {
     });
 
     it("seeds compatible legacy preferences once, deduplicates sections, and never dual-writes them", () => {
-        vi.mocked(localStorage.getItem).mockReturnValue(JSON.stringify({ range: "30d", hidden: ["providers", "providers", "old"] }));
+        const hidden = ["chart", "providers", "chart", "placement", "old"];
+        vi.mocked(localStorage.getItem).mockReturnValue(JSON.stringify({ range: "30d", hidden }));
         const page = render(<Page />);
-        expect(JSON.parse(sessionStorage.getItem(key)!).value).toEqual({ range: "30d", hidden: ["providers"] });
+        expect(JSON.parse(sessionStorage.getItem(key)!).value).toEqual({ range: "30d", hidden: ["chart"] });
         fireEvent.click(screen.getByRole("button", { name: "90d" }));
         page.unmount();
         render(<Page />);
-        expect(JSON.parse(sessionStorage.getItem(key)!).value).toEqual({ range: "90d", hidden: ["providers"] });
+        expect(JSON.parse(sessionStorage.getItem(key)!).value).toEqual({ range: "90d", hidden: ["chart"] });
         expect(localStorage.setItem).not.toHaveBeenCalledWith("warmbly:deliverability-view", expect.any(String));
     });
 
