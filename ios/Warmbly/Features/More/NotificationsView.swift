@@ -447,7 +447,7 @@ struct NotificationsView: View {
                 )
                 SettingsToggleRow(
                     icon: "iphone.radiowaves.left.and.right", color: SettingsPalette.notifications, title: "Push",
-                    subtitle: PushManager.shared.authorization == .denied ? "Off for Warmbly in iOS Settings" : "The first alert right away, a burst as one summary",
+                    subtitle: PushManager.shared.authorization == .denied ? "Off for Петля роста in iOS Settings" : "The first alert right away, a burst as one summary",
                     isOn: channelBinding(\.push),
                     disabled: PushManager.shared.authorization == .denied
                 )

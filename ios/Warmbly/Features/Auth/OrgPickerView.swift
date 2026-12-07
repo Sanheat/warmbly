@@ -41,10 +41,10 @@ struct OrgPickerView: View {
     private var topBar: some View {
         HStack(spacing: 12) {
             HStack(spacing: 8) {
-                WarmblyLogo()
-                    .fill(WTheme.onSky)
+                ProductMark()
+                    .foregroundStyle(WTheme.onSky)
                     .frame(width: 27, height: 28)
-                Text("Warmbly")
+                Text(ProductBrand.name)
                     .font(.system(size: 20, weight: .heavy))
                     .tracking(-0.4)
                     .foregroundStyle(WTheme.onSky)

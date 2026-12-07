@@ -245,7 +245,7 @@ struct CampaignSettingsPage: View {
             } header: {
                 Text("On the web")
             } footer: {
-                Text("CC/BCC lists and tracking-domain DNS are managed in Warmbly on the web.")
+                Text("Manage CC and BCC lists and tracking-domain DNS in the web dashboard.")
             }
         }
     }

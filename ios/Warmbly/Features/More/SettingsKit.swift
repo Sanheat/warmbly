@@ -580,10 +580,10 @@ struct SettingsVersionFooter: View {
         let version = info?["CFBundleShortVersionString"] as? String ?? "1.0"
         let build = info?["CFBundleVersion"] as? String
         VStack(spacing: 6) {
-            WarmblyLogo()
-                .fill(WTheme.inkTertiary.opacity(0.7))
+            ProductMark()
+                .foregroundStyle(WTheme.inkTertiary.opacity(0.7))
                 .frame(width: 16, height: 16.4)
-            Text("Warmbly \(version)\(build.map { " (\($0))" } ?? "")")
+            Text("\(ProductBrand.name) \(version)\(build.map { " (\($0))" } ?? "")")
                 .font(.system(size: 12))
                 .monospacedDigit()
                 .foregroundStyle(WTheme.inkTertiary)

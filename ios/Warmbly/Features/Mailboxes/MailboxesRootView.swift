@@ -156,7 +156,7 @@ struct MailboxesRootView: View {
                 }
             }
         } message: {
-            Text("This disconnects them from Warmbly.")
+            Text("This disconnects them from your workspace.")
         }
         .alert(
             "Something went wrong",

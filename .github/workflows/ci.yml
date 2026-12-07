@@ -711,6 +711,30 @@ jobs:
             ARCHS=arm64 ONLY_ACTIVE_ARCH=YES \
             CODE_SIGNING_ALLOWED=NO
 
+      - name: Launch in an iPhone simulator
+        timeout-minutes: 10
+        run: |
+          set -euo pipefail
+          app=$(find "$HOME/Library/Developer/Xcode/DerivedData" -path '*/Debug-iphonesimulator/Warmbly.app' -print -quit)
+          test -d "$app"
+          display_name=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleDisplayName' "$app/Info.plist")
+          bundle_id=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Info.plist")
+          test "$display_name" = "Петля роста"
+          test "$bundle_id" = "com.warmbly.app"
+          device=$(xcrun simctl list devices available --json | python3 -c 'import json,sys; runtimes=json.load(sys.stdin)["devices"]; print(next(device["udid"] for runtime,devs in runtimes.items() if ".iOS-" in runtime for device in devs if device["name"].startswith("iPhone") and device["isAvailable"]))')
+          xcrun simctl bootstatus "$device" -b
+          xcrun simctl install "$device" "$app"
+          xcrun simctl launch "$device" "$bundle_id"
+          sleep 5
+          xcrun simctl io "$device" screenshot "$RUNNER_TEMP/Петля роста — iPhone.png"
+          echo "Launched $display_name ($bundle_id)"
+
+      - name: Save simulator screenshot
+        uses: actions/upload-artifact@v4
+        with:
+          name: growth-loop-iphone
+          path: ${{ runner.temp }}/Петля роста — iPhone.png
+
   # The web/admin production Dockerfiles (build + nginx config check), only
   # when the image side changes; the app build itself is covered above.
   frontend-images:

@@ -254,7 +254,7 @@ struct AnalyticsDeliverabilityPage: View {
 
     private func suppressionCard(_ summary: DeliverabilitySummary) -> some View {
         VStack(alignment: .leading, spacing: 14) {
-            CardTitle("Kept off your lists", caption: "Addresses Warmbly will not email again")
+            CardTitle("Kept off your lists", caption: "Addresses excluded from future sends")
             HStack(spacing: 0) {
                 AnalyticsMiniStat(label: "Suppressed", value: AnalyticsFmt.count(summary.suppressedRecipients))
                 AnalyticsMiniStat(label: "Unsubscribed", value: AnalyticsFmt.count(summary.unsubscribeCount))

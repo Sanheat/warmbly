@@ -45,8 +45,8 @@ struct LaunchView: View {
             } else {
                 Color("LaunchBackground").ignoresSafeArea()
             }
-            WarmblyLogo()
-                .fill(scheme == .dark ? Color.white : WTheme.ink)
+            ProductMark()
+                .foregroundStyle(scheme == .dark ? Color.white : WTheme.ink)
                 .frame(width: 56, height: 57)
                 .shadow(
                     color: (scheme == .dark ? Color.white : WTheme.accent).opacity(breathe ? 0.4 : 0.08),
@@ -68,10 +68,10 @@ struct UnreachableView: View {
         ZStack {
             SkyBackdrop()
             VStack(spacing: 14) {
-                WarmblyLogo()
-                    .fill(WTheme.onSky)
+                ProductMark()
+                    .foregroundStyle(WTheme.onSky)
                     .frame(width: 56, height: 57)
-                Text("Can't reach Warmbly")
+                Text("Can't reach the server")
                     .font(.body.weight(.semibold))
                     .foregroundStyle(WTheme.onSky)
                 Text("You're still signed in. Retrying automatically.")

@@ -719,7 +719,7 @@ struct MailboxConnectFlow: View {
                 Image(systemName: "cloud.fill")
                     .font(.system(size: 12))
                     .foregroundStyle(WTheme.accent)
-                Text("On your Warmbly Cloud workspace")
+                Text("On your linked cloud workspace")
                     .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(WTheme.inkTertiary)
             }
@@ -765,7 +765,7 @@ struct MailboxConnectFlow: View {
     private var googlePage: some View {
         VStack(alignment: .leading, spacing: 0) {
             header("google", "Connect Google", googleGrantAvailable
-                ? "Pick how Warmbly signs in. Personal @gmail.com addresses use an app password."
+                ? "Choose how to connect. Personal @gmail.com addresses use an app password."
                 : "One mailbox at a time, with an app password.")
 
             VStack(spacing: 10) {
@@ -773,7 +773,7 @@ struct MailboxConnectFlow: View {
                     choiceRow(
                         "grant",
                         title: "Whole Workspace domain",
-                        sub: "A super admin authorizes Warmbly once, then you pick the mailboxes. No app passwords.",
+                        sub: "A super admin grants access once, then you pick the mailboxes. No app passwords.",
                         pill: "Recommended",
                         index: 0
                     ) {
@@ -833,7 +833,7 @@ struct MailboxConnectFlow: View {
             header("apppassword", "Create an app password", "A 16-letter password Google issues for one app.")
             numberedSteps([
                 "Open the app passwords page. Google asks you to sign in again.",
-                "Type **Warmbly** as the app name and tap **Create**.",
+                "Name the app password **Петля роста** and tap **Create**.",
                 "Copy the 16 letters it shows. Google shows them once; the spaces don't matter.",
             ])
             linkButton("Open app passwords", "https://myaccount.google.com/apppasswords")
@@ -1212,8 +1212,8 @@ struct MailboxConnectFlow: View {
                     .foregroundStyle(WTheme.ink)
             }
             Text(grantProvider == .google
-                ? "A super admin authorizes Warmbly in the Google Admin console and proves the domain from the dashboard. After that, every mailbox on it connects from here."
-                : "A Global Administrator approves Warmbly for the organization from the dashboard. After that, every mailbox in it connects from here.")
+                ? "A super admin grants access in the Google Admin console and verifies the domain in the dashboard. Then you can connect its mailboxes here."
+                : "A Global Administrator grants access for the organization from the dashboard. Then you can connect its mailboxes here.")
                 .font(.system(size: 14.5))
                 .foregroundStyle(WTheme.inkSecondary)
                 .fixedSize(horizontal: false, vertical: true)

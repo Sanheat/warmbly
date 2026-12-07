@@ -2,39 +2,17 @@ import SwiftUI
 
 // MARK: - Brand logo
 
-/// The Warmbly "flick" mark, transcribed from the web SVG
-/// (viewBox 0 0 746 764, single polygon, tinted via foregroundStyle).
-struct WarmblyLogo: Shape {
-    func path(in rect: CGRect) -> Path {
-        let sx = rect.width / 746
-        let sy = rect.height / 764
-        func point(_ x: CGFloat, _ y: CGFloat) -> CGPoint {
-            CGPoint(x: rect.minX + x * sx, y: rect.minY + y * sy)
-        }
-        var path = Path()
-        path.move(to: point(222.805, 644.772))
-        path.addLine(to: point(186.274, 108.881))
-        path.addLine(to: point(704.5, 451.158))
-        path.addLine(to: point(484.5, 451.158))
-        path.addLine(to: point(245.5, 196.158))
-        path.addLine(to: point(444, 463.5))
-        path.closeSubpath()
-        return path
-    }
+enum ProductBrand {
+    static let name = "Петля роста"
 }
 
-struct WarmblyWordmark: View {
-    var markSize: CGFloat = 22
-
+struct ProductMark: View {
     var body: some View {
-        HStack(spacing: 8) {
-            WarmblyLogo()
-                .fill(Color.primary)
-                .frame(width: markSize, height: markSize * (764 / 746))
-            Text("Warmbly")
-                .font(.system(size: markSize * 0.86, weight: .semibold))
-                .tracking(-markSize * 0.03)
-        }
+        Image("GrowthLoopMark")
+            .renderingMode(.template)
+            .resizable()
+            .scaledToFit()
+            .accessibilityHidden(true)
     }
 }
 

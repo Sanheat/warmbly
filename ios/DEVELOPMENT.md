@@ -1,4 +1,4 @@
-# Warmbly iOS — local development guide
+# Петля роста для iOS. Local development
 
 This is the end-to-end guide for running the iOS app against a local backend. If you already have the native dev stack running, skip to [First run](#first-run).
 
@@ -34,13 +34,13 @@ Local service map:
 2. Pick the **Warmbly** scheme and an iOS 26 simulator.
 3. Run (Cmd-R).
 
-Every build starts on Warmbly Cloud, so open the gear on the sign-in screen once and pick **Local development**; the choice persists. `Info.plist` allows local (non-HTTPS) networking via `NSAllowsLocalNetworking`, so no ATS changes are needed.
+Every build starts with the **Cloud** server, so open the gear on the sign-in screen once and pick **Local development**. The choice persists. `Info.plist` allows local networking via `NSAllowsLocalNetworking`.
 
 ## First run
 
 The app opens on an animated welcome screen; **Get started** begins account creation, **I already have an account** goes to sign-in. The gear button (top-right on sign-in) opens the **Server** sheet, which offers three choices:
 
-- **Warmbly Cloud**: the default, `https://api.warmbly.com`.
+- **Cloud**: the default, `https://api.warmbly.com`.
 - **Self-hosted**: any origin you type, bare with no path. The app appends `/v1` itself and adds `https://` when the scheme is missing (`http://` for localhost and LAN addresses).
 - **Local development** (debug builds): `http://localhost:8080`, with the dev bypass token `warmbly-local-turnstile-bypass`, because the simulator can't use App Attest.
 
@@ -83,8 +83,8 @@ Connecting a grant's mailboxes and deleting the account need a recent sign-in, a
 
 The server is an in-app runtime setting, not a build-time constant, so one binary serves everyone: the hosted SaaS, a self-hosted instance, or a local stack. Users switch hosts from the Server sheet on the sign-in screen; nobody rebuilds the app to reach their own infrastructure.
 
-- Every build defaults the origin to Warmbly Cloud (`https://api.warmbly.com`), so ordinary customers just log in and never open the setting.
-- Pick **Local development** for the native dev stack, or **Self-hosted** for any other origin (a staging box, a self-hosted instance); the choice persists in `UserDefaults`. Picking Warmbly Cloud again clears the bypass token and realtime override.
+- Every build defaults the origin to `https://api.warmbly.com`, so ordinary customers just log in and never open the setting.
+- Pick **Local development** for the native dev stack, or **Self-hosted** for any other origin (a staging box, a self-hosted instance). The choice persists in `UserDefaults`. Picking **Cloud** again clears the bypass token and realtime override.
 - App Transport Security: a remote/custom host must be `https://`. Plain `http://` is allowed only to localhost and LAN/reserved addresses (dev and on-device testing). See the [README caveat](README.md).
 
 ## Running on a physical device

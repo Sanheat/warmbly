@@ -198,7 +198,7 @@ struct CampaignSequencePage: View {
             } else if store.steps.isEmpty {
                 EmptyStateView(
                     title: "No steps yet",
-                    message: "Write the sequence in Warmbly on the web; every step shows up here.",
+                    message: "Write the sequence in the web dashboard. Every step shows up here.",
                     symbol: "list.number"
                 )
             } else {
@@ -221,7 +221,7 @@ struct CampaignSequencePage: View {
                                 .buttonStyle(TapScaleStyle())
                             }
                         }
-                        WebHandoffBanner(text: "Writing and rearranging steps needs the full sequence editor. Open this campaign in Warmbly on the web to edit it.")
+                        WebHandoffBanner(text: "Open this campaign in the web dashboard to write and rearrange steps.")
                             .padding(.top, 22)
                     }
                     .padding(.horizontal, 20)
@@ -609,7 +609,7 @@ struct CampaignStepReader: View {
                     }
                     .padding(.top, 4)
                 }
-                WebHandoffBanner(text: "Edit this step in the sequence editor in Warmbly on the web.")
+                WebHandoffBanner(text: "Edit this step in the web dashboard's sequence editor.")
                     .padding(.top, 6)
             }
             .padding(.horizontal, 20)
@@ -706,7 +706,7 @@ struct CampaignSendersPageView: View {
                             .listRowInsets(EdgeInsets(top: 4, leading: 20, bottom: 4, trailing: 20))
                             .alignmentGuide(.listRowSeparatorLeading) { _ in 68 }
                     }
-                    WebHandoffBanner(text: "Assigning mailboxes, tags and rotation weights happens in the campaign preferences in Warmbly on the web.")
+                    WebHandoffBanner(text: "Assign mailboxes, tags and rotation weights in the campaign preferences on the web.")
                         .listRowSeparator(.hidden)
                         .listRowBackground(WTheme.canvas)
                         .listRowInsets(EdgeInsets(top: 18, leading: 20, bottom: 24, trailing: 20))

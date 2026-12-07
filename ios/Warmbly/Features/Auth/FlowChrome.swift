@@ -39,10 +39,10 @@ struct FlowTopBar<Trailing: View>: View {
 struct FlowWordmark: View {
     var body: some View {
         HStack(spacing: 8) {
-            WarmblyLogo()
-                .fill(WTheme.onSky)
+            ProductMark()
+                .foregroundStyle(WTheme.onSky)
                 .frame(width: 25, height: 26)
-            Text("Warmbly")
+            Text(ProductBrand.name)
                 .font(.system(size: 19, weight: .semibold))
                 .tracking(-0.5)
                 .foregroundStyle(WTheme.onSky)

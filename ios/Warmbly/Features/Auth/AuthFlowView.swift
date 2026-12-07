@@ -452,7 +452,7 @@ struct AuthFlowView: View {
             }
 
             HStack(spacing: 5) {
-                Text(mode == .signIn ? "New to Warmbly?" : "Already have an account?")
+                Text(mode == .signIn ? "New to Петля роста?" : "Already have an account?")
                     .foregroundStyle(.secondary)
                 Button(mode == .signIn ? "Create an account" : "Sign in") {
                     modeSwitchEdge = mode == .signIn ? .trailing : .leading
@@ -628,7 +628,7 @@ struct AuthFlowView: View {
         VStack(alignment: .leading, spacing: 0) {
             sheetTitle(
                 "Confirm it's you",
-                "This address already has a Warmbly account. Enter its password to add \(providerName(challenge.provider)) sign-in to it."
+                "This address already has an account. Enter its password to enable sign-in with \(providerName(challenge.provider))."
             )
 
             VStack(spacing: 12) {

@@ -126,8 +126,8 @@ struct CampaignCreateFlow: View {
             }
 
             HStack(spacing: 8) {
-                WarmblyLogo()
-                    .fill(.white)
+                ProductMark()
+                    .foregroundStyle(.white)
                     .frame(width: 27, height: 28)
                 Text("New campaign")
                     .font(.system(size: 20, weight: .heavy))

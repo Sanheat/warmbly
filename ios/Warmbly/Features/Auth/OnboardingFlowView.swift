@@ -188,7 +188,7 @@ struct OnboardingFlowView: View {
                         ProgressView().tint(WTheme.inkInverse)
                     } else {
                         HStack(spacing: 8) {
-                            Text(page == .teamSize ? "Enter Warmbly" : "Continue")
+                            Text(page == .teamSize ? "Open your workspace" : "Continue")
                             if page == .teamSize {
                                 Image(systemName: "paperplane.fill")
                                     .font(.system(size: 14, weight: .semibold))

@@ -46,7 +46,7 @@ struct MoreRootView: View {
                 case .meetings: CRMMeetingsView()
                 }
             }
-            .confirmationDialog("Log out of Warmbly?", isPresented: $confirmLogout, titleVisibility: .visible) {
+            .confirmationDialog("Log out of Петля роста?", isPresented: $confirmLogout, titleVisibility: .visible) {
                 Button("Log out", role: .destructive) {
                     Task { await env.session.logout() }
                 }

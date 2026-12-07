@@ -158,7 +158,7 @@ struct ContactAddFlow: View {
                 .transition(.opacity.combined(with: .scale(scale: 0.7)))
             }
             HStack(spacing: 8) {
-                WarmblyLogo().fill(.white).frame(width: 27, height: 28)
+                ProductMark().foregroundStyle(.white).frame(width: 27, height: 28)
                 Text("New contacts")
                     .font(.system(size: 20, weight: .heavy))
                     .tracking(-0.4)

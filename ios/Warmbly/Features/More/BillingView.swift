@@ -648,7 +648,7 @@ private struct PlanStyle {
         let key = (name ?? "free").lowercased()
         if trialing || key.contains("trial") {
             symbol = "sparkles"; color = WTheme.accent
-            tagline = "Every feature unlocked while you try Warmbly."
+            tagline = "Every feature unlocked during your trial."
         } else if key.hasPrefix("starter") {
             symbol = "paperplane.fill"; color = WTheme.positive
             tagline = "Great for small businesses with a small budget."
@@ -666,7 +666,7 @@ private struct PlanStyle {
             tagline = "The premium warmup pool and no mailbox cap."
         } else {
             symbol = "leaf.fill"; color = WTheme.paused
-            tagline = "Warm up to 10 mailboxes in the Warmbly pool."
+            tagline = "Warm up to 10 mailboxes in the shared pool."
         }
     }
 }

@@ -163,13 +163,13 @@ struct ServerConfigSheet: View {
         VStack(spacing: 0) {
             optionRow(
                 .cloud,
-                title: "Warmbly Cloud",
-                subtitle: "Hosted by Warmbly",
+                title: "Cloud",
+                subtitle: "Connect to the hosted service",
                 badge: "Default"
             ) {
-                WarmblyLogo()
-                    .fill(WTheme.accent)
-                    .frame(width: 17, height: 18)
+                ProductMark()
+                    .foregroundStyle(WTheme.accent)
+                    .frame(width: 19, height: 19)
                     .frame(width: 34, height: 34)
                     .background(WTheme.accent.opacity(0.13), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
             }
@@ -177,7 +177,7 @@ struct ServerConfigSheet: View {
             divider
 
             VStack(spacing: 0) {
-                optionRow(.selfHosted, title: "Self-hosted", subtitle: "Your own Warmbly instance") {
+                optionRow(.selfHosted, title: "Self-hosted", subtitle: "Connect to your own server") {
                     SettingsIcon(symbol: "server.rack", color: WTheme.special, size: 34)
                 }
                 if choice == .selfHosted {
@@ -254,7 +254,7 @@ struct ServerConfigSheet: View {
             Image(systemName: "link")
                 .font(.system(size: 13, weight: .medium))
                 .foregroundStyle(WTheme.inkTertiary)
-            TextField("warmbly.yourcompany.com", text: $customOrigin)
+            TextField("app.yourcompany.com", text: $customOrigin)
                 .font(.system(size: 15))
                 .foregroundStyle(WTheme.ink)
                 .keyboardType(.URL)
@@ -424,7 +424,7 @@ struct ServerConfigSheet: View {
 
     private var saveBar: some View {
         Button(action: save) {
-            Text(choice == .cloud ? "Use Warmbly Cloud" : "Save")
+            Text(choice == .cloud ? "Use cloud server" : "Save")
                 .font(.system(size: 16.5, weight: .semibold))
                 .foregroundStyle(WTheme.inkInverse)
                 .contentTransition(.opacity)
