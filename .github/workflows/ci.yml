@@ -690,7 +690,7 @@ jobs:
     # macOS minutes are 10x Linux; the paths filter keeps this off
     # non-iOS PRs. The app needs the iOS 26 SDK and the Icon Composer
     # .icon app icon, so it must be a macos-26 image.
-    runs-on: macos-26
+    runs-on: macos-26-intel
     steps:
       - uses: actions/checkout@v4
 
@@ -700,15 +700,13 @@ jobs:
           xcodebuild -version
 
       - name: Build (iOS Simulator, no signing)
-        # arm64 only: the generic destination otherwise also builds the
-        # x86_64 slice, doubling build time for a compile check.
         run: |
           set -o pipefail
           xcodebuild build \
             -project ios/Warmbly.xcodeproj \
             -scheme Warmbly \
             -destination 'generic/platform=iOS Simulator' \
-            ARCHS=arm64 ONLY_ACTIVE_ARCH=YES \
+            ARCHS=x86_64 ONLY_ACTIVE_ARCH=YES \
             CODE_SIGNING_ALLOWED=NO
 
       - name: Launch in an iPhone simulator
